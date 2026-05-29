@@ -25,7 +25,11 @@
         <view class="avatar-edit">换头像</view>
       </view>
       <view class="profile-info">
-        <text class="profile-name">{{nickname || '用户'}}</text>
+        <!-- 昵称可点击编辑 -->
+        <view class="profile-name-row" bindtap="editNickname">
+          <text class="profile-name">{{nickname || '用户'}}</text>
+          <text class="profile-edit-icon">✏️</text>
+        </view>
         <text class="profile-phone">{{phone}}</text>
       </view>
     </view>
@@ -74,6 +78,20 @@
 
     <button class="btn-logout" bindtap="doLogout">退出登录</button>
   </block>
+
+  <!-- ====== 昵称编辑弹窗 ====== -->
+  <view class="modal-mask" wx:if="{{showNicknameModal}}" bindtap="cancelEditNickname"></view>
+  <view class="nickname-modal" wx:if="{{showNicknameModal}}">
+    <view class="nickname-modal-header">
+      <text class="nickname-modal-title">修改昵称</text>
+      <text class="nickname-modal-close" bindtap="cancelEditNickname">✕</text>
+    </view>
+    <input class="nickname-input" type="text" placeholder="请输入新的昵称" value="{{editNicknameVal}}" maxlength="20" bindinput="onNicknameInput" focus="true" />
+    <view class="nickname-modal-actions">
+      <button class="btn-nickname-cancel" bindtap="cancelEditNickname">取消</button>
+      <button class="btn-nickname-save {{editNicknameVal.trim() ? '' : 'btn-disabled'}}" bindtap="saveNickname">保存</button>
+    </view>
+  </view>
 
   <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
 </view>

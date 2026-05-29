@@ -55,6 +55,26 @@
     </view>
   </view>
 
+  <!-- 快捷问题 -->
+  <view class="quick-q-grid">
+    <view class="quick-q-item" bindtap="quickQ" data-q="银屑病日常护理要注意什么？">
+      <text class="quick-q-icon">🧴</text>
+      <text class="quick-q-text">日常护理</text>
+    </view>
+    <view class="quick-q-item" bindtap="quickQ" data-q="银屑病饮食有什么忌口？推荐吃什么？">
+      <text class="quick-q-icon">🥗</text>
+      <text class="quick-q-text">饮食忌口</text>
+    </view>
+    <view class="quick-q-item" bindtap="quickQ" data-q="银屑病外用药有哪些注意事项？">
+      <text class="quick-q-icon">💊</text>
+      <text class="quick-q-text">用药须知</text>
+    </view>
+    <view class="quick-q-item" bindtap="quickQ" data-q="如何缓解银屑病引起的焦虑情绪？">
+      <text class="quick-q-icon">😌</text>
+      <text class="quick-q-text">情绪管理</text>
+    </view>
+  </view>
+
   <!-- 功能入口 2x2 -->
   <view class="func-grid">
     <view class="func-card" bindtap="goHealthCheck">
@@ -75,7 +95,7 @@
     </view>
   </view>
 
-  <!-- 病友交流入口（使用对话气泡SVG图标） -->
+  <!-- 病友交流入口 -->
   <view class="community-entry" bindtap="goCommunity">
     <image class="community-icon-img" src="/images/ic_community.svg" mode="aspectFit" />
     <view class="community-entry-info">

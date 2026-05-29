@@ -1,4 +1,4 @@
-// pages/index/index.js — v8 新增 AI 咨询入口
+// pages/index/index.js — v9 新增快捷问题入口
 Page({
   data: {
     articles: [
@@ -10,41 +10,30 @@ Page({
     ]
   },
 
-  onShow() {
-    // 首页直开
-  },
+  onShow() {},
 
-  goHealthCheck() {
-    wx.navigateTo({ url: '/pages/healthCheck/healthCheck' })
-  },
-
-  goDietAdvice() {
-    wx.navigateTo({ url: '/pages/diet/diet' })
-  },
-
-  goEmotionSooth() {
-    wx.navigateTo({ url: '/pages/emotionSooth/emotionSooth' })
-  },
-
-  goAvoidPitfalls() {
-    wx.navigateTo({ url: '/pages/avoidPitfalls/avoidPitfalls' })
-  },
-
-  goCommunity() {
-    wx.navigateTo({ url: '/pages/community/community' })
-  },
-
-  goArticles() {
-    wx.navigateTo({ url: '/pages/articles/articles' })
-  },
+  goHealthCheck() { wx.navigateTo({ url: '/pages/healthCheck/healthCheck' }) },
+  goDietAdvice() { wx.navigateTo({ url: '/pages/diet/diet' }) },
+  goEmotionSooth() { wx.navigateTo({ url: '/pages/emotionSooth/emotionSooth' }) },
+  goAvoidPitfalls() { wx.navigateTo({ url: '/pages/avoidPitfalls/avoidPitfalls' }) },
+  goCommunity() { wx.navigateTo({ url: '/pages/community/community' }) },
+  goArticles() { wx.navigateTo({ url: '/pages/articles/articles' }) },
 
   goArticleDetail(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({ url: `/pages/articleDetail/articleDetail?id=${id}` })
   },
 
-  // 🆕 AI 咨询跳转
   goToChat() {
+    wx.navigateTo({ url: '/pages/chat/chat' })
+  },
+
+  // 快捷问题 → 跳转 chat 并传入问题
+  quickQ(e) {
+    const q = e.currentTarget.dataset.q
+    if (!q) return
+    // 通过全局变量传递快捷问题
+    getApp().globalData.quickQuestion = q
     wx.navigateTo({ url: '/pages/chat/chat' })
   }
 })

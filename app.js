@@ -1,4 +1,4 @@
-// app.js — 银屑病生活助手 v7（去除游客模式，首页直开，接入云开发AI）
+// app.js — 银屑病生活助手 v8（退出时清聊天记录）
 App({
   globalData: {
     userInfo: null,
@@ -33,7 +33,7 @@ App({
       console.warn('无法获取系统信息:', e)
     }
 
-    // 读取本地登录状态 — 不自动跳转登录页，首页直开
+    // 读取本地登录状态
     const phone = wx.getStorageSync('phoneNumber')
     const points = wx.getStorageSync('userPoints') || 0
 
@@ -49,10 +49,8 @@ App({
         phone: phone
       }
     }
-    // 未登录状态：hasLogin = false，但不跳转，首页直接展示
   },
 
-  // 注入安全区 CSS 变量
   setSafeAreaVars(systemInfo) {
     const safeTop = systemInfo.safeArea ? systemInfo.safeArea.top : 20
     const safeBottom = systemInfo.windowHeight - (systemInfo.safeArea ? systemInfo.safeArea.bottom : 0)
@@ -86,5 +84,11 @@ App({
     wx.removeStorageSync('phoneNumber')
     wx.removeStorageSync('userPoints')
     wx.removeStorageSync('guestId')
+
+    // 清空聊天记录
+    try {
+      const openid = wx.getStorageSync('openid') || 'default'
+      wx.removeStorageSync(`chat_history_${openid}`)
+    } catch (e) {}
   }
 })

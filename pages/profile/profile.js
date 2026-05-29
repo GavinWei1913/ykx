@@ -1,4 +1,4 @@
-// pages/profile/profile.js — v14
+// pages/profile/profile.js — v15 新增昵称编辑 + 退出清聊天记录
 Page({
   data: {
     isLoggedIn: false,
@@ -8,7 +8,10 @@ Page({
     // 本周打卡：周一到周日
     weekDays: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
     weekChecked: [false, false, false, false, false, false, false],
-    weekCheckedCount: 0
+    weekCheckedCount: 0,
+    // 昵称编辑
+    showNicknameModal: false,
+    editNicknameVal: ''
   },
 
   getLocalDateStr(d) {
@@ -38,7 +41,6 @@ Page({
     const today = this.getLocalDateStr(new Date())
     if (lastReset !== today) {
       const todayDate = new Date()
-      // 如果是周日，执行重置
       if (todayDate.getDay() === 0) {
         wx.setStorageSync('weekCheckRecords', {})
         wx.setStorageSync('weekResetDate', today)
@@ -57,9 +59,8 @@ Page({
     this.setData({ weekChecked: checked, weekCheckedCount: count })
   },
 
-  // 计算连续打卡天数（从 healthRecords 计算，兜底从 continuousStreak 读取）
+  // 计算连续打卡天数
   calcContinuousDays(records) {
-    // 方法一：从 healthRecords 计算
     if (records && records.length > 0) {
       const dateSet = new Set()
       records.forEach(r => {
@@ -87,7 +88,6 @@ Page({
         return streak
       }
     }
-    // 方法二：兜底从直接存储的 continuousStreak 读取
     const streak = wx.getStorageSync('continuousStreak') || 0
     return streak
   },
@@ -114,7 +114,6 @@ Page({
     const phone = app.globalData.phoneNumber || ''
     const points = app.globalData.points || 0
 
-    // 连续打卡（优先从 records 计算，兜底从 storage 读取）
     const continuousDays = this.calcContinuousDays(healthRecords)
 
     let displayName = storedNickname || ''
@@ -133,7 +132,6 @@ Page({
       continuousDays: continuousDays
     })
 
-    // 本周打卡进度
     this.loadWeekProgress()
   },
 
@@ -154,6 +152,45 @@ Page({
     })
   },
 
+  // ===== 昵称编辑 =====
+  editNickname() {
+    this.setData({
+      showNicknameModal: true,
+      editNicknameVal: this.data.nickname || ''
+    })
+  },
+
+  onNicknameInput(e) {
+    this.setData({ editNicknameVal: e.detail.value })
+  },
+
+  cancelEditNickname() {
+    this.setData({ showNicknameModal: false, editNicknameVal: '' })
+  },
+
+  saveNickname() {
+    const val = this.data.editNicknameVal.trim()
+    if (!val) {
+      wx.showToast({ title: '昵称不能为空', icon: 'none' })
+      return
+    }
+    if (val.length > 20) {
+      wx.showToast({ title: '昵称不能超过20个字', icon: 'none' })
+      return
+    }
+
+    this.setData({ nickname: val, showNicknameModal: false })
+    wx.setStorageSync('userNickname', val)
+
+    // 同步到 app.globalData
+    const app = getApp()
+    if (app.globalData.userInfo) {
+      app.globalData.userInfo.nickname = val
+    }
+
+    wx.showToast({ title: '昵称已更新 ✓', icon: 'success' })
+  },
+
   goFavorites() { if (!this.data.isLoggedIn) { this.goLogin(); return } wx.navigateTo({ url: '/pages/favorites/favorites' }) },
   goCalendar() { if (!this.data.isLoggedIn) { this.goLogin(); return } wx.navigateTo({ url: '/pages/calendar/calendar' }) },
   goPhoneSetting() { if (!this.data.isLoggedIn) { this.goLogin(); return } wx.navigateTo({ url: '/pages/phoneSetting/phoneSetting' }) },
@@ -170,6 +207,12 @@ Page({
         if (res.confirm) {
           const app = getApp()
           app.logout()
+          // 清除聊天历史
+          try {
+            const openid = wx.getStorageSync('openid') || 'default'
+            wx.removeStorageSync(`chat_history_${openid}`)
+            wx.removeStorageSync('openid')
+          } catch (e) {}
           this.onShow()
           wx.showToast({ title: '已退出', icon: 'success' })
         }

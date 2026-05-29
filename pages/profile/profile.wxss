@@ -1,4 +1,4 @@
-/* 个人中心样式 v10 — 本周日历 */
+/* 个人中心样式 v11 — 新增昵称编辑 */
 .profile-header {
   display: flex; align-items: center;
   padding: calc(10px + env(safe-area-inset-top, 10px)) 16px 16px;
@@ -12,7 +12,14 @@
   white-space: nowrap;
 }
 .profile-info { flex: 1; }
-.profile-name { font-size: 17px; color: #2C6F9A; font-weight: 600; display: block; margin-bottom: 3px; }
+
+/* 昵称行（可点击） */
+.profile-name-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 3px;
+}
+.profile-name { font-size: 17px; color: #2C6F9A; font-weight: 600; }
+.profile-edit-icon { font-size: 13px; color: #5A8AA0; padding: 2px; }
 .profile-phone { font-size: 12px; color: #5A8AA0; }
 
 /* 登录提示 */
@@ -135,3 +142,73 @@
   border-radius: 8px; padding: 11px; font-size: 13px;
   width: calc(100% - 32px); margin: 6px 16px;
 }
+
+/* ====== 昵称编辑弹窗 ====== */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+}
+.nickname-modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  max-width: 320px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 20px 20px;
+  z-index: 101;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+.nickname-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.nickname-modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1A5A7A;
+}
+.nickname-modal-close {
+  font-size: 18px;
+  color: #5A8AA0;
+  padding: 4px;
+}
+.nickname-input {
+  width: 100%;
+  border: 1.5px solid #d0e4f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #333;
+  background: #f8fcff;
+  box-sizing: border-box;
+}
+.nickname-input:focus { border-color: #4A9ACA; }
+.nickname-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.btn-nickname-cancel {
+  flex: 1;
+  background: #E8F0F6;
+  color: #5A8AA0;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 14px;
+}
+.btn-nickname-save {
+  flex: 1;
+  background: linear-gradient(135deg,#2C6F9A,#4A9ACA);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 14px;
+}
+.btn-disabled { opacity: 0.4; }

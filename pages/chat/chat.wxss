@@ -1,4 +1,4 @@
-/* pages/chat/chat.wxss — AI生活助手（文字+语音输入） */
+/* pages/chat/chat.wxss — AI生活助手（仅文字输入） */
 /* ============================================================== */
 
 page { background-color: #f0f8ff; }
@@ -57,6 +57,12 @@ page { background-color: #f0f8ff; }
 }
 .msg-text { white-space:pre-wrap; }
 
+/* rich-text 内联样式 */
+.msg-ai .msg-text strong { font-weight: 600; color: #1A5A7A; }
+.msg-ai .msg-text em { font-style: italic; color: #5A8AA0; }
+.msg-ai .msg-text ul { margin: 4px 0; padding-left: 16px; }
+.msg-ai .msg-text li { margin: 2px 0; list-style: disc; }
+
 /* 打字指示器 */
 .typing-indicator {
   display:flex; align-items:center; gap:4px;
@@ -71,60 +77,6 @@ page { background-color: #f0f8ff; }
 @keyframes typingBounce {
   0%,60%,100% { transform:translateY(0); background:#B8DEF5; }
   30% { transform:translateY(-6px); background:#4A9ACA; }
-}
-
-/* ====== 语音状态栏（录音时显示） ====== */
-.voice-status-bar {
-  flex-shrink: 0;
-  padding: 8px 16px;
-  background: linear-gradient(135deg, #E8F4FD, #D4ECFA);
-  border-top: 1px solid #C8E0F0;
-  overflow: hidden;
-}
-.voice-status-inner {
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 12px;
-  background: rgba(255,255,255,0.7);
-  border-radius: 10px;
-  min-height: 36px;
-}
-
-/* 波形动画 */
-.voice-wave {
-  display: flex; align-items: center; gap: 3px;
-  height: 24px; flex-shrink: 0;
-}
-.wave-bar {
-  width: 3px; border-radius: 2px;
-  background: #4A9ACA;
-  animation: waveAnim 0.8s ease-in-out infinite;
-}
-.wave-bar-1 { height: 12px; animation-delay: 0s; }
-.wave-bar-2 { height: 18px; animation-delay: 0.1s; }
-.wave-bar-3 { height: 24px; animation-delay: 0.2s; }
-.wave-bar-4 { height: 16px; animation-delay: 0.3s; }
-.wave-bar-5 { height: 10px; animation-delay: 0.4s; }
-@keyframes waveAnim {
-  0%, 100% { transform: scaleY(0.6); opacity: 0.6; }
-  50% { transform: scaleY(1.0); opacity: 1; }
-}
-.wave-cancel .wave-bar { background: #ff7a7a; }
-.wave-cancel .wave-bar { animation: waveAnimCancel 0.5s ease-in-out infinite; }
-@keyframes waveAnimCancel {
-  0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
-  50% { transform: scaleY(0.8); opacity: 0.8; }
-}
-
-.voice-status-text {
-  font-size: 13px; color: #4A9ACA; font-weight: 500;
-  flex-shrink: 0;
-}
-.text-cancel { color: #ff6b6b; }
-
-.voice-preview {
-  font-size: 12px; color: #666;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  flex: 1; min-width: 0;
 }
 
 /* ====== 输入区 ====== */
@@ -144,56 +96,6 @@ page { background-color: #f0f8ff; }
   background:#f8fcff; outline:none; line-height:1.5;
 }
 .chat-textarea:focus { border-color:#4A9ACA; }
-
-/* ====== 语音按钮 ====== */
-.voice-btn {
-  width: 42px; height: 42px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  background: #f0f6fc;
-  border: 1.5px solid #d0e4f0;
-  transition: all 0.2s;
-  position: relative;
-  overflow: visible;
-}
-.voice-btn:active { transform: scale(0.95); }
-.btn-disabled { opacity: 0.4; }
-
-.voice-icon {
-  font-size: 20px; line-height: 1;
-  transition: transform 0.2s;
-}
-.icon-pulse { animation: iconPulse 0.6s ease-in-out infinite alternate; }
-@keyframes iconPulse {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.15); }
-}
-
-/* 录音中状态 */
-.btn-recording {
-  background: linear-gradient(135deg, #4A9ACA, #2C6F9A);
-  border-color: #2C6F9A;
-  box-shadow: 0 0 12px rgba(44,111,154,0.4);
-  animation: btnGlow 0.8s ease-in-out infinite alternate;
-}
-@keyframes btnGlow {
-  0% { box-shadow: 0 0 8px rgba(44,111,154,0.3); }
-  100% { box-shadow: 0 0 18px rgba(44,111,154,0.6); }
-}
-.btn-recording .voice-icon { color: #fff; }
-
-/* 取消中状态 */
-.btn-cancel {
-  background: linear-gradient(135deg, #ff7a7a, #ff5252);
-  border-color: #ff5252;
-  box-shadow: 0 0 12px rgba(255,82,82,0.4);
-  animation: btnGlowRed 0.5s ease-in-out infinite alternate;
-}
-@keyframes btnGlowRed {
-  0% { box-shadow: 0 0 8px rgba(255,82,82,0.3); }
-  100% { box-shadow: 0 0 18px rgba(255,82,82,0.6); }
-}
-.btn-cancel .voice-icon { color: #fff; }
 
 /* ====== 发送按钮 ====== */
 .chat-send-btn {

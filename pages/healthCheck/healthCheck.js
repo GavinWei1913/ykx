@@ -1,4 +1,4 @@
-// pages/healthCheck/healthCheck.js — v14 5分制：皮损+运动+饮食照片各1分，心情+睡眠各1分，全部含选填输入框
+// pages/healthCheck/healthCheck.js — v15 照片上传云存储 + 优化
 const app = getApp()
 
 Page({
@@ -19,33 +19,21 @@ Page({
       { emoji: '😢', label: '很差', score: 1 }
     ],
     selectedMood: 0,
-    // 心情备注（选填）
     moodNote: '',
-    // 皮损面积（滑块）
     skinArea: '5-10%',
     skinAreaValue: 2,
-    // 运动记录（选填）放照片下方
     sportNote: '',
-    // 饮食记录（选填）放照片下方
     dietNote: '',
-    // 睡眠
     sleepScore: 0,
-    // 睡眠备注（选填）
     sleepNote: '',
-    // 通用备注
     note: '',
-    // 积分（5分制）
     earnedPoints: 0,
-    // 打卡明细
     showHistory: false,
     historyRecords: [],
-    // 记录详情弹窗
     showDetail: false,
     detailRecord: null,
     detailImageIndex: 0,
-    // 连续打卡
     streak: 0,
-    // 星星
     starList: [1, 2, 3, 4, 5]
   },
 
@@ -76,13 +64,32 @@ Page({
   goCalendar() { wx.navigateTo({ url: '/pages/calendar/calendar' }) },
   goLogin() { wx.navigateTo({ url: '/pages/login/login' }) },
 
-  // ===== 连续打卡 =====
   loadStreak() {
     const streak = wx.getStorageSync('continuousStreak') || 0
     this.setData({ streak })
   },
 
-  // ===== 皮损照片上传（最多6张）=====
+  // ===== 上传照片到云存储 =====
+  async uploadPhotosToCloud(localPaths, folder) {
+    if (!localPaths || localPaths.length === 0) return []
+    const cloudPaths = []
+    for (const localPath of localPaths) {
+      try {
+        const cloudPath = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`
+        const res = await wx.cloud.uploadFile({
+          cloudPath: cloudPath,
+          filePath: localPath
+        })
+        cloudPaths.push(res.fileID)
+      } catch (err) {
+        console.warn('[上传] 云上传失败，保留本地路径:', err)
+        cloudPaths.push(localPath)
+      }
+    }
+    return cloudPaths
+  },
+
+  // ===== 皮损照片 =====
   uploadPhotos() {
     if (!this.checkLogin()) return
     const remain = 6 - this.data.photos.length
@@ -109,7 +116,7 @@ Page({
     wx.previewImage({ current: this.data.photos[idx], urls: this.data.photos })
   },
 
-  // ===== 运动照片上传（最多6张）=====
+  // ===== 运动照片 =====
   uploadSportPhotos() {
     if (!this.checkLogin()) return
     const remain = 6 - this.data.sportPhotos.length
@@ -136,7 +143,7 @@ Page({
     wx.previewImage({ current: this.data.sportPhotos[idx], urls: this.data.sportPhotos })
   },
 
-  // ===== 饮食照片上传（最多6张）=====
+  // ===== 饮食照片 =====
   uploadDietPhotos() {
     if (!this.checkLogin()) return
     const remain = 6 - this.data.dietPhotos.length
@@ -163,24 +170,22 @@ Page({
     wx.previewImage({ current: this.data.dietPhotos[idx], urls: this.data.dietPhotos })
   },
 
-  // ===== 心情选择 =====
+  // ===== 心情 =====
   selectMood(e) {
     this.setData({ selectedMood: e.currentTarget.dataset.score })
     this.calcPoints()
   },
   onMoodNoteInput(e) { this.setData({ moodNote: e.detail.value }) },
 
-  // ===== 皮损面积滑条 =====
+  // ===== 皮损面积 =====
   onSkinAreaChange(e) {
     const val = e.detail.value
     const labels = ['<5%', '5-10%', '10-20%', '20-30%', '30-50%', '>50%']
     this.setData({ skinArea: labels[val] || '5-10%', skinAreaValue: val })
   },
 
-  // ===== 运动备注（选填）=====
+  // ===== 运动/饮食备注 =====
   onSportNoteInput(e) { this.setData({ sportNote: e.detail.value }) },
-
-  // ===== 饮食备注（选填）=====
   onDietNoteInput(e) { this.setData({ dietNote: e.detail.value }) },
 
   // ===== 睡眠 =====
@@ -190,30 +195,38 @@ Page({
   // ===== 备注 =====
   onNoteInput(e) { this.setData({ note: e.detail.value }) },
 
-  // ===== 5分制积分计算 =====
+  // ===== 5分制积分 =====
   calcPoints() {
     let p = 0
-    if (this.data.photos.length > 0) p += 1      // 皮损照片 1分
-    if (this.data.sportPhotos.length > 0) p += 1  // 运动照片 1分
-    if (this.data.dietPhotos.length > 0) p += 1   // 饮食照片 1分
-    if (this.data.selectedMood > 0) p += 1        // 心情 1分
-    if (this.data.sleepScore > 0) p += 1          // 睡眠 1分
+    if (this.data.photos.length > 0) p += 1
+    if (this.data.sportPhotos.length > 0) p += 1
+    if (this.data.dietPhotos.length > 0) p += 1
+    if (this.data.selectedMood > 0) p += 1
+    if (this.data.sleepScore > 0) p += 1
     this.setData({ earnedPoints: Math.min(p, 5) })
   },
 
   // ===== 提交打卡 =====
-  submitCheck() {
+  async submitCheck() {
     if (!this.checkLogin()) return
     const dateStr = this.getLocalDateStr()
-    const now = new Date()
+
+    wx.showLoading({ title: '正在保存...' })
+
+    // 上传照片到云存储
+    const [cloudPhotos, cloudSportPhotos, cloudDietPhotos] = await Promise.all([
+      this.uploadPhotosToCloud(this.data.photos, 'health/skin'),
+      this.uploadPhotosToCloud(this.data.sportPhotos, 'health/sport'),
+      this.uploadPhotosToCloud(this.data.dietPhotos, 'health/diet')
+    ])
 
     const record = {
       date: dateStr,
-      time: now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+      time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
       points: this.data.earnedPoints,
-      photos: this.data.photos,
-      sportPhotos: this.data.sportPhotos,
-      dietPhotos: this.data.dietPhotos,
+      photos: cloudPhotos,
+      sportPhotos: cloudSportPhotos,
+      dietPhotos: cloudDietPhotos,
       mood: this.data.selectedMood,
       moodEmoji: this.data.selectedMood > 0 ? this.data.moods.find(m => m.score === this.data.selectedMood)?.emoji || '' : '',
       moodLabel: this.data.selectedMood > 0 ? this.data.moods.find(m => m.score === this.data.selectedMood)?.label || '' : '',
@@ -231,7 +244,7 @@ Page({
     records.unshift(record)
     wx.setStorageSync('healthRecords', records)
 
-    // 连续打卡逻辑（使用本地日期字符串比较）
+    // 连续打卡
     const lastDate = wx.getStorageSync('lastCheckDate') || ''
     let streak = wx.getStorageSync('continuousStreak') || 0
     if (lastDate !== dateStr) {
@@ -239,14 +252,9 @@ Page({
         const prev = new Date(lastDate + 'T10:00:00')
         const curr = new Date(dateStr + 'T10:00:00')
         const diff = Math.round((curr - prev) / (1000 * 60 * 60 * 24))
-        if (diff === 1) {
-          streak += 1
-        } else if (diff > 1) {
-          streak = 1
-        }
-      } else {
-        streak = 1
-      }
+        if (diff === 1) { streak += 1 }
+        else if (diff > 1) { streak = 1 }
+      } else { streak = 1 }
       wx.setStorageSync('lastCheckDate', dateStr)
       wx.setStorageSync('continuousStreak', streak)
     }
@@ -255,9 +263,9 @@ Page({
     if (app.addPoints) app.addPoints(this.data.earnedPoints)
     if (app.globalData) app.globalData.points = (app.globalData.points || 0) + this.data.earnedPoints
 
-    // 本周打卡记录
     this.updateWeekRecord(dateStr)
 
+    wx.hideLoading()
     wx.showToast({ title: `打卡成功 +${this.data.earnedPoints}分 (🔥${streak}天)`, icon: 'success' })
 
     // 重置表单
@@ -272,14 +280,12 @@ Page({
     this.loadHistory()
   },
 
-  // ===== 本周打卡记录 =====
   updateWeekRecord(dateStr) {
     const weekRecords = wx.getStorageSync('weekCheckRecords') || {}
     weekRecords[dateStr] = true
     wx.setStorageSync('weekCheckRecords', weekRecords)
   },
 
-  // ===== 打卡明细 =====
   toggleHistory() {
     this.setData({ showHistory: !this.data.showHistory })
   },
@@ -296,7 +302,6 @@ Page({
     this.setData({ historyRecords: formatted })
   },
 
-  // ===== 查看打卡详情 =====
   showRecordDetail(e) {
     const idx = e.currentTarget.dataset.index
     const records = wx.getStorageSync('healthRecords') || []
