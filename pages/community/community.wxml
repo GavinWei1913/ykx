@@ -1,0 +1,290 @@
+<view class="page-wrap">
+  <!-- 顶部安全区 -->
+  <view class="safe-top-spacer" style="height:{{safeTop}}px"></view>
+
+  <!-- 导航栏 -->
+  <view class="nav-bar">
+    <text class="nav-back" bindtap="goBack">‹</text>
+    <text class="nav-title">交流区</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 标签切换 -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'share' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="share">
+      <text class="tab-icon">📝</text>
+      <text class="tab-label">经验分享</text>
+    </view>
+    <view class="tab-item {{activeTab === 'help' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="help">
+      <text class="tab-icon">🙋</text>
+      <text class="tab-label">求助广场</text>
+    </view>
+    <view class="tab-item {{activeTab === 'mine' ? 'tab-active' : ''}} {{myNewReplyCount > 0 ? 'tab-has-new' : ''}}" bindtap="switchTab" data-tab="mine">
+      <text class="tab-icon">👤</text>
+      <text class="tab-label">我的互动</text>
+      <text class="tab-badge" wx:if="{{myNewReplyCount > 0}}">{{myNewReplyCount > 99 ? '99+' : myNewReplyCount}}</text>
+    </view>
+  </view>
+
+  <!-- 未登录提示 -->
+  <view class="login-prompt" wx:if="{{!isLoggedIn}}">
+    <text class="login-prompt-icon">🔒</text>
+    <text class="login-prompt-text">登录后可参与讨论、分享经验和求助</text>
+    <button class="btn-login" bindtap="goLogin">去登录</button>
+  </view>
+
+  <!-- 帖子列表 -->
+  <view class="post-list">
+    <!-- 我的互动 - 头部 -->
+    <view class="mine-header" wx:if="{{activeTab === 'mine' && isLoggedIn && myParticipatedPosts.length > 0}}">
+      <text class="mine-header-icon">👤</text>
+      <text class="mine-header-text">你参与过的 {{myParticipatedPosts.length}} 个帖子</text>
+      <text class="mine-header-new" wx:if="{{myNewReplyCount > 0}}">{{myNewReplyCount}} 条新回复</text>
+    </view>
+
+    <!-- 我的互动 - 空状态 -->
+    <view class="empty-state" wx:if="{{activeTab === 'mine' && myParticipatedPosts.length === 0}}">
+      <text class="empty-icon">👤</text>
+      <text class="empty-text">{{isLoggedIn ? '暂无互动记录' : '请先登录'}}</text>
+      <text class="empty-sub" wx:if="{{isLoggedIn}}">发布帖子或评论后，这里会显示别人的回复</text>
+      <text class="empty-sub" wx:if="{{!isLoggedIn}}">登录后即可查看</text>
+    </view>
+
+    <!-- 普通标签空状态 -->
+    <view class="empty-state" wx:elif="{{activeTab !== 'mine' && filteredPosts.length === 0}}">
+      <text class="empty-icon">{{activeTab === 'share' ? '📝' : '🙋'}}</text>
+      <text class="empty-text">{{activeTab === 'share' ? '暂无经验分享' : '暂无求助帖'}}</text>
+      <text class="empty-sub" wx:if="{{isLoggedIn}}">{{activeTab === 'share' ? '点击右下角"✏️ 分享"发表您的经验' : '点击右下角"🙋 求助"发布您的问题'}}</text>
+      <text class="empty-sub" wx:if="{{!isLoggedIn}}">登录后即可参与</text>
+    </view>
+
+    <!-- 帖子卡片 - 使用 postItem 避免与框架变量冲突 -->
+    <view class="post-card {{activeTab === 'mine' ? 'post-card-mine' : ''}}" wx:for="{{filteredPosts}}" wx:key="id" wx:for-item="postItem" data-id="{{postItem.id}}">
+      <!-- 我的互动 - 角色标记 -->
+      <view class="mine-role-badge" wx:if="{{activeTab === 'mine'}}">
+        <text class="role-badge-icon">{{postItem._myRole === 'author' ? '✏️' : '💬'}}</text>
+        <text class="role-badge-text">{{postItem._myRole === 'author' ? '我的帖子' : '我评论过'}}</text>
+      </view>
+
+      <!-- 新回复横幅 -->
+      <view class="new-reply-banner" wx:if="{{activeTab === 'mine' && postItem._newReplyCount > 0}}" bindtap="onPostTap" data-id="{{postItem.id}}">
+        <text class="new-reply-icon">💬</text>
+        <view class="new-reply-info">
+          <text class="new-reply-count">{{postItem._newReplyCount}} 条新回复</text>
+          <text class="new-reply-preview" wx:if="{{postItem._latestReplyPreview}}">{{postItem._latestReplyPreview}}</text>
+        </view>
+        <text class="new-reply-arrow">›</text>
+      </view>
+
+      <!-- 帖子头部 -->
+      <view class="post-header">
+        <image class="post-avatar" src="{{postItem.avatar || '../../images/ic_community.png'}}" mode="aspectFill"></image>
+        <view class="post-user">
+          <text class="post-nickname">{{postItem.nickname}}</text>
+          <text class="post-time">{{postItem.time}}</text>
+        </view>
+        <view class="post-tags">
+          <text class="tag-type tag-share" wx:if="{{postItem.type === 'share'}}">分享</text>
+          <text class="tag-type tag-help {{postItem.solved ? 'tag-solved' : ''}}" wx:if="{{postItem.type === 'help'}}">{{postItem.solved ? '已解决' : '求助'}}</text>
+          <text class="post-delete" wx:if="{{postItem.userId === userIdentifier && isLoggedIn}}" bindtap="deletePost" data-id="{{postItem.id}}">✕</text>
+        </view>
+      </view>
+
+      <!-- 帖子内容：我的互动显示预览（80字截断） -->
+      <view class="post-body" bindtap="onPostTap" data-id="{{postItem.id}}">
+        <text class="post-content {{activeTab === 'mine' ? 'post-content-preview' : ''}}">{{activeTab === 'mine' ? postItem._preview : postItem.content}}</text>
+        <text class="preview-expand" wx:if="{{activeTab === 'mine' && postItem._hasMore}}" bindtap="onPostTap" data-id="{{postItem.id}}">展开查看全文 ›</text>
+        <view class="post-images" wx:if="{{postItem.images && postItem.images.length > 0 && activeTab !== 'mine'}}">
+          <image class="post-img" wx:for="{{postItem.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}"></image>
+        </view>
+      </view>
+
+      <!-- 操作栏 -->
+      <view class="post-actions">
+        <view class="action-item" bindtap="toggleLike" data-id="{{postItem.id}}">
+          <text class="action-icon">{{postItem.liked ? '❤️' : '🤍'}}</text>
+          <text class="action-count">{{postItem.likeCount > 0 ? postItem.likeCount : ''}}</text>
+        </view>
+        <view class="action-item" bindtap="openComment" data-id="{{postItem.id}}">
+          <text class="action-icon">💬</text>
+          <text class="action-count">{{(postItem.comments && postItem.comments.length > 0) ? postItem.comments.length : ''}}</text>
+        </view>
+        <view class="action-item action-solve" wx:if="{{postItem.type === 'help' && postItem.userId === userIdentifier}}" bindtap="markSolved" data-id="{{postItem.id}}">
+          <text class="action-icon">{{postItem.solved ? '🔄' : '✅'}}</text>
+          <text class="action-count">{{postItem.solved ? '取消解决' : '标记解决'}}</text>
+        </view>
+      </view>
+
+      <!-- 评论列表 -->
+      <view class="comment-section" wx:if="{{postItem.comments && postItem.comments.length > 0}}">
+        <view class="comment-item" wx:for="{{postItem.comments}}" wx:key="id" wx:for-item="commentItem">
+          <view class="comment-header">
+            <image class="comment-avatar" src="{{commentItem.avatar || '../../images/ic_community.png'}}" mode="aspectFill"></image>
+            <text class="comment-nickname">{{commentItem.nickname}}</text>
+            <text class="comment-time">{{commentItem.time}}</text>
+            <text class="comment-delete" wx:if="{{commentItem.userId === userIdentifier && isLoggedIn}}" bindtap="deleteComment" data-postid="{{postItem.id}}" data-commentid="{{commentItem.id}}">✕</text>
+          </view>
+          <view class="comment-reply" wx:if="{{commentItem.replyTo}}">
+            <text class="reply-label">回复 @{{commentItem.replyTo.nickname}}</text>
+          </view>
+          <text class="comment-content">{{commentItem.content}}</text>
+          <view class="comment-images" wx:if="{{commentItem.images && commentItem.images.length > 0}}">
+            <image class="comment-img" wx:for="{{commentItem.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}"></image>
+          </view>
+          <view class="comment-reply-btn" wx:if="{{isLoggedIn}}" bindtap="replyToComment" data-postid="{{postItem.id}}" data-commentid="{{commentItem.id}}" data-nick="{{commentItem.nickname}}">回复</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部免责 -->
+  <view class="footer">AI生活助手 · 仅供交流参考</view>
+
+  <!-- 浮动发布按钮（我的互动隐藏） -->
+  <view class="fab-group" wx:if="{{isLoggedIn && activeTab !== 'mine'}}">
+    <view class="fab fab-share" bindtap="openPublish" data-type="share">
+      <text class="fab-icon">✏️</text>
+      <text class="fab-label">分享</text>
+    </view>
+    <view class="fab fab-help" bindtap="openPublish" data-type="help">
+      <text class="fab-icon">🙋</text>
+      <text class="fab-label">求助</text>
+    </view>
+  </view>
+
+  <!-- ===== 帖子详情弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showDetailModal}}" bindtap="closeDetail"></view>
+  <!-- ★★★ fix: catch:tap → catchtap（避免 WXML 编译错误） -->
+  <view class="detail-modal" wx:if="{{showDetailModal && detailPost}}" catchtap="preventClose">
+    <view class="detail-header">
+      <text class="detail-header-title">帖子详情</text>
+      <text class="detail-close" bindtap="closeDetail">✕</text>
+    </view>
+
+    <scroll-view class="detail-body" scroll-y>
+      <view class="detail-top">
+        <view class="detail-user">
+          <image class="detail-avatar" src="{{detailPost.avatar || '../../images/ic_community.png'}}" mode="aspectFill"></image>
+          <view class="detail-user-info">
+            <text class="detail-nickname">{{detailPost.nickname}}</text>
+            <text class="detail-time">{{detailPost.time}}</text>
+          </view>
+          <view class="detail-tags">
+            <text class="tag-type tag-share" wx:if="{{detailPost.type === 'share'}}">分享</text>
+            <text class="tag-type tag-help {{detailPost.solved ? 'tag-solved' : ''}}" wx:if="{{detailPost.type === 'help'}}">{{detailPost.solved ? '已解决' : '求助'}}</text>
+          </view>
+        </view>
+        <text class="detail-content">{{detailPost.content}}</text>
+        <view class="detail-images" wx:if="{{detailPost.images && detailPost.images.length > 0}}">
+          <image class="detail-img" wx:for="{{detailPost.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}"></image>
+        </view>
+      </view>
+
+      <view class="detail-actions">
+        <view class="action-item" bindtap="toggleLike" data-id="{{detailPost.id}}">
+          <text class="action-icon">{{detailPost.liked ? '❤️' : '🤍'}}</text>
+          <text class="action-count">{{detailPost.likeCount > 0 ? detailPost.likeCount : ''}}</text>
+        </view>
+        <view class="action-item" bindtap="openComment" data-id="{{detailPost.id}}">
+          <text class="action-icon">💬</text>
+          <text class="action-count">{{(detailPost.comments && detailPost.comments.length > 0) ? detailPost.comments.length : ''}}</text>
+        </view>
+        <view class="action-item action-solve" wx:if="{{detailPost.type === 'help' && detailPost.userId === userIdentifier}}" bindtap="markSolved" data-id="{{detailPost.id}}">
+          <text class="action-icon">{{detailPost.solved ? '🔄' : '✅'}}</text>
+          <text class="action-count">{{detailPost.solved ? '取消解决' : '标记解决'}}</text>
+        </view>
+      </view>
+
+      <view class="detail-comments" wx:if="{{detailPost.comments && detailPost.comments.length > 0}}">
+        <view class="detail-comment-title">全部评论（{{detailPost.comments.length}}）</view>
+        <view class="comment-item" wx:for="{{detailPost.comments}}" wx:key="id" wx:for-item="detailComment">
+          <view class="comment-header">
+            <image class="comment-avatar" src="{{detailComment.avatar || '../../images/ic_community.png'}}" mode="aspectFill"></image>
+            <text class="comment-nickname">{{detailComment.nickname}}</text>
+            <text class="comment-time">{{detailComment.time}}</text>
+          </view>
+          <view class="comment-reply" wx:if="{{detailComment.replyTo}}">
+            <text class="reply-label">回复 @{{detailComment.replyTo.nickname}}</text>
+          </view>
+          <text class="comment-content">{{detailComment.content}}</text>
+        </view>
+      </view>
+
+      <view class="detail-bottom">
+        <view class="detail-goto" bindtap="goToPostInTab" data-id="{{detailPost.id}}">
+          <text class="goto-icon">🔗</text>
+          <text class="goto-text">在原标签页中查看 ›</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 发布弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showPublishModal}}" bindtap="closePublish"></view>
+  <!-- ★★★ fix: catch:tap → catchtap -->
+  <view class="publish-modal" wx:if="{{showPublishModal}}" catchtap="preventClose">
+    <view class="publish-header">
+      <text class="publish-title">{{publishType === 'share' ? '📝 分享经验' : '🙋 发布求助'}}</text>
+      <text class="publish-close" bindtap="closePublish">✕</text>
+    </view>
+
+    <textarea class="publish-input"
+      placeholder="{{publishType === 'share' ? '分享您的经验、心得或建议…' : '描述您遇到的问题或需要帮助的事项…'}}"
+      value="{{postContent}}" bindinput="onPostInput" maxlength="500"></textarea>
+
+    <view class="publish-images" wx:if="{{postImages.length > 0}}">
+      <view class="publish-img-item" wx:for="{{postImages}}" wx:key="*this">
+        <image class="publish-img" src="{{item}}" mode="aspectFill"></image>
+        <text class="publish-img-remove" bindtap="removePostImage" data-index="{{index}}">✕</text>
+      </view>
+    </view>
+
+    <view class="publish-actions">
+      <view class="publish-tools">
+        <text class="tool-btn" bindtap="toggleEmojiPicker">😊</text>
+        <text class="tool-btn" bindtap="choosePostImage">🖼️</text>
+      </view>
+      <view class="publish-right">
+        <text class="publish-count">{{postContent.length}}/500</text>
+        <button class="btn-publish {{canSubmitPost ? '' : 'btn-disabled'}}" bindtap="submitPost">{{publishType === 'share' ? '发布分享' : '发布求助'}}</button>
+      </view>
+    </view>
+
+    <view class="publish-warning" wx:if="{{showWarning}}">⚠️ {{warningText}}</view>
+
+    <view class="emoji-panel" wx:if="{{showEmojiPicker}}">
+      <view class="emoji-grid">
+        <text class="emoji-item" wx:for="{{emojis}}" wx:key="*this" bindtap="selectEmoji" data-emoji="{{item}}">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 评论弹窗 ===== -->
+  <view class="modal-mask" wx:if="{{showCommentModal}}" bindtap="closeComment"></view>
+  <!-- ★★★ fix: catch:tap → catchtap -->
+  <view class="comment-modal" wx:if="{{showCommentModal}}" catchtap="preventClose">
+    <view class="comment-modal-header">
+      <text class="comment-modal-title">{{replyToComment ? '回复 @' + replyToComment.nickname : '写评论'}}</text>
+      <text class="comment-modal-close" bindtap="closeComment">✕</text>
+    </view>
+
+    <textarea class="comment-modal-input" placeholder="写下您的想法…" value="{{commentText}}" bindinput="onCommentInput" maxlength="300"></textarea>
+
+    <view class="comment-modal-actions">
+      <view class="comment-tools">
+        <text class="tool-btn" bindtap="toggleCommentEmojiPicker">😊</text>
+        <text class="tool-btn" bindtap="chooseCommentImage">🖼️</text>
+      </view>
+      <view class="comment-right">
+        <text class="comment-count">{{commentText.length}}/300</text>
+        <button class="btn-publish {{canSubmitComment ? '' : 'btn-disabled'}}" bindtap="submitComment">{{replyToComment ? '回复' : '发送'}}</button>
+      </view>
+    </view>
+
+    <view class="emoji-panel" wx:if="{{showCommentEmojiPicker}}">
+      <view class="emoji-grid">
+        <text class="emoji-item" wx:for="{{emojis}}" wx:key="*this" bindtap="selectCommentEmoji" data-emoji="{{item}}">{{item}}</text>
+      </view>
+    </view>
+  </view>
+</view>

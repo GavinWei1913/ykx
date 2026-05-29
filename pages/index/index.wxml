@@ -1,0 +1,109 @@
+<view class="page-wrap">
+  <!-- 安全间隔条 -->
+  <view class="safe-top-spacer"></view>
+
+  <!-- 自定义导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-back"></view>
+    <view class="nav-title">✦ 银屑病生活助手</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 品牌 Banner -->
+  <view class="health-banner fade-in">
+    <view class="banner-left">
+      <view class="banner-icon-body">
+        <view class="body-head"></view>
+        <view class="body-torso"></view>
+        <view class="body-arm body-arm-left"></view>
+        <view class="body-arm body-arm-right"></view>
+        <view class="skin-spot spot-1"></view>
+        <view class="skin-spot spot-2"></view>
+        <view class="skin-spot spot-3"></view>
+        <text class="banner-heart">♥</text>
+        <text class="banner-heart heart-2">♥</text>
+      </view>
+    </view>
+    <view class="banner-right">
+      <text class="banner-title">科学管理</text>
+      <text class="banner-subtitle">与银屑病和平共处</text>
+      <view class="banner-tags">
+        <text class="banner-tag">记录</text>
+        <text class="banner-tag tag-diet">饮食</text>
+        <text class="banner-tag tag-mood">情绪</text>
+        <text class="banner-tag tag-guide">避坑</text>
+      </view>
+      <text class="banner-quote">「皮肤会记得你的温柔，但不会定义你的人生」</text>
+    </view>
+  </view>
+
+  <!-- 🤖 AI 生活助手 -->
+  <view class="ai-consult-entry" bindtap="goToChat">
+    <view class="ai-consult-glow"></view>
+    <view class="ai-consult-icon-wrap">
+      <text class="ai-letter-icon">AI</text>
+    </view>
+    <view class="ai-consult-info">
+      <view class="ai-consult-title-row">
+        <text class="ai-consult-title">AI生活助手</text>
+      </view>
+      <text class="ai-consult-desc">银屑病专家 · 营养学专家 · 在线答疑</text>
+    </view>
+    <view class="ai-consult-tap">
+      <text>立即咨询</text>
+      <text class="ai-consult-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 功能入口 2x2 -->
+  <view class="func-grid">
+    <view class="func-card" bindtap="goHealthCheck">
+      <image class="func-icon-img" src="/images/ic_health.svg" mode="aspectFit" />
+      <text class="func-label">健康打卡</text>
+    </view>
+    <view class="func-card" bindtap="goDietAdvice">
+      <image class="func-icon-img" src="/images/ic_diet.svg" mode="aspectFit" />
+      <text class="func-label">饮食建议</text>
+    </view>
+    <view class="func-card" bindtap="goEmotionSooth">
+      <image class="func-icon-img" src="/images/ic_emotion.svg" mode="aspectFit" />
+      <text class="func-label">情绪舒缓</text>
+    </view>
+    <view class="func-card" bindtap="goAvoidPitfalls">
+      <image class="func-icon-img" src="/images/ic_pitfall.svg" mode="aspectFit" />
+      <text class="func-label">避坑指南</text>
+    </view>
+  </view>
+
+  <!-- 病友交流入口（使用对话气泡SVG图标） -->
+  <view class="community-entry" bindtap="goCommunity">
+    <image class="community-icon-img" src="/images/ic_community.svg" mode="aspectFit" />
+    <view class="community-entry-info">
+      <text class="community-entry-title">病友交流 · 互相陪伴</text>
+      <text class="community-entry-desc">分享经验，互相鼓励支持</text>
+    </view>
+    <text class="community-entry-arrow">›</text>
+  </view>
+
+  <!-- 科普文章 -->
+  <view class="section-header">
+    <text class="section-title">📖 科普文章</text>
+    <text class="section-more" bindtap="goArticles">查看更多 ›</text>
+  </view>
+
+  <scroll-view class="article-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="article-scroll-inner">
+      <view class="article-card-mini card" wx:for="{{articles}}" wx:key="id" bindtap="goArticleDetail" data-id="{{item.id}}">
+        <view wx:if="{{item.isNew}}" class="tag-new">新</view>
+        <view class="article-mini-title">{{item.title}}</view>
+        <view class="article-mini-desc">{{item.summary}}</view>
+        <view class="article-mini-meta">
+          <text>{{item.date}}</text>
+          <text>{{item.readCount}}阅读</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

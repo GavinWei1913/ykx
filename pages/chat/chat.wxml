@@ -1,0 +1,87 @@
+<view class="chat-page">
+  <!-- 自定义导航 -->
+  <view class="chat-nav">
+    <view class="chat-nav-back" bindtap="goBack">‹</view>
+    <view class="chat-nav-title">AI生活助手</view>
+    <view class="chat-nav-clear" bindtap="clearChat">🗑 清空</view>
+  </view>
+
+  <!-- ===== 消息列表 ===== -->
+  <scroll-view class="chat-messages" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation enhanced>
+    <view class="msg-list">
+      <view wx:for="{{messages}}" wx:key="index" class="msg-row {{item.role === 'user' ? 'msg-user-row' : 'msg-ai-row'}}" id="{{index === messages.length - 1 ? 'lastMsg' : ''}}">
+        <view wx:if="{{item.role === 'assistant'}}" class="msg-avatar ai-avatar">
+          <image class="avatar-img" src="/images/ai_avatar.png" mode="aspectFill" />
+        </view>
+        <view class="msg-bubble {{item.role === 'user' ? 'msg-user' : 'msg-ai'}}">
+          <text class="msg-text">{{item.content}}</text>
+        </view>
+        <view wx:if="{{item.role === 'user'}}" class="msg-avatar user-avatar">👤</view>
+      </view>
+
+      <!-- 加载指示器 -->
+      <view wx:if="{{isLoading}}" class="msg-row msg-ai-row">
+        <view class="msg-avatar ai-avatar">
+          <image class="avatar-img" src="/images/ai_avatar.png" mode="aspectFill" />
+        </view>
+        <view class="msg-bubble msg-ai typing-indicator">
+          <view class="typing-dot"></view>
+          <view class="typing-dot"></view>
+          <view class="typing-dot"></view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ===== 语音状态栏（录音时显示） ===== -->
+  <view wx:if="{{voiceState !== 'idle'}}" class="voice-status-bar">
+    <view class="voice-status-inner">
+      <!-- 波形动画 -->
+      <view class="voice-wave {{voiceState === 'cancel' ? 'wave-cancel' : ''}}">
+        <view class="wave-bar wave-bar-1"></view>
+        <view class="wave-bar wave-bar-2"></view>
+        <view class="wave-bar wave-bar-3"></view>
+        <view class="wave-bar wave-bar-4"></view>
+        <view class="wave-bar wave-bar-5"></view>
+      </view>
+      <!-- 状态文字 -->
+      <text class="voice-status-text {{voiceState === 'cancel' ? 'text-cancel' : ''}}">
+        {{voiceState === 'recording' ? '🎤 松手发送 · 上滑取消' : '↩️ 松开取消录音'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- ===== 输入区（文字 + 语音按钮） ===== -->
+  <view class="chat-input-area">
+    <view class="input-wrap">
+      <textarea
+        class="chat-textarea"
+        placeholder="{{inputPlaceholder}}"
+        value="{{inputText}}"
+        bindinput="onInput"
+        confirm-type="send"
+        disabled="{{isLoading}}"
+        auto-height
+        maxlength="-1"
+        cursor-spacing="10"
+      />
+
+      <!-- 语音按钮（长按录音） -->
+      <view
+        class="voice-btn {{voiceState === 'recording' ? 'btn-recording' : voiceState === 'cancel' ? 'btn-cancel' : ''}} {{!voiceEnabled ? 'btn-disabled' : ''}}"
+        bindtouchstart="onVoiceTouchStart"
+        bindtouchmove="onVoiceTouchMove"
+        bindtouchend="onVoiceTouchEnd"
+        bindtouchcancel="onVoiceTouchCancel"
+        hover-class="none"
+      >
+        <text class="voice-icon {{voiceState !== 'idle' ? 'icon-pulse' : ''}}">🎤</text>
+      </view>
+
+      <!-- 发送按钮 -->
+      <view class="chat-send-btn {{isLoading || !inputText.trim() ? 'send-disabled' : ''}}" bindtap="sendMessage">
+        <text>{{isLoading ? '...' : '发送'}}</text>
+      </view>
+    </view>
+  </view>
+</view>

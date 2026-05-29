@@ -1,0 +1,2 @@
+/* 收藏文章 v4 — 天蓝色 */
+.fav-list{padding:0 16px}.fav-card{margin-bottom:8px}.fav-title{font-size:15px;color:#2C6F9A;font-weight:500;margin-bottom:4px}.fav-summary{font-size:12px;color:#5A8AA0;line-height:1.5;margin-bottom:8px}.fav-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#5A8AA0}.fav-remove{color:#D99678;padding:2px 8px}

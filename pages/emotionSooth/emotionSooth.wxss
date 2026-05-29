@@ -1,0 +1,7 @@
+/* 情绪舒缓 v4 — 天蓝色 */
+.sooth-guide{margin:0 16px 14px;text-align:center}.guide-text{font-size:13px;color:#2C6F9A;line-height:1.8;font-style:italic}
+.sooth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:6px}
+.sooth-card{background-color:#B8DEF5;border-radius:12px;padding:16px 12px;text-align:center;box-shadow:0 2px 8px rgba(44,111,154,0.06)}
+.sooth-card:active{opacity:0.7;transform:scale(0.97)}.sooth-emoji{font-size:30px;margin-bottom:6px;display:block}
+.sooth-label{font-size:13px;color:#2C6F9A;font-weight:500;display:block;margin-bottom:2px}.sooth-desc{font-size:10px;color:#5A8AA0;display:block}
+.emotion-articles{padding:0 16px}.article-item{margin-bottom:8px}.article-em-title{font-size:14px;color:#2C6F9A;font-weight:500;margin-bottom:4px}.article-em-desc{font-size:12px;color:#5A8AA0;line-height:1.5}

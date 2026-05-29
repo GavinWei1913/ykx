@@ -1,0 +1,124 @@
+<!-- pages/feedback/feedback.wxml -->
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  
+  <!-- 导航栏（与用户协议/隐私政策/关于我们完全一致） -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">问题反馈</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 头部Tab -->
+  <view class="tabs">
+    <view class="tab {{activeTab === 'submit' ? 'active' : ''}}" data-tab="submit" bindtap="switchTab">📝 提交反馈</view>
+    <view class="tab {{activeTab === 'list' ? 'active' : ''}}" data-tab="list" bindtap="switchTab">📋 我的反馈</view>
+  </view>
+
+  <!-- ===== 提交反馈 Tab ===== -->
+  <view class="tab-content" wx:if="{{activeTab === 'submit'}}">
+    <view class="form-group">
+      <text class="form-label">问题类型</text>
+      <picker range="{{typeList}}" value="{{typeIndex}}" bindchange="onTypeChange" class="picker">
+        <view class="picker-value">{{typeList[typeIndex]}} ▾</view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">问题标题 <text class="required">*</text></text>
+      <input class="form-input" placeholder="请用一句话概括问题" value="{{title}}" bindinput="onTitleInput" maxlength="100" />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">问题描述 <text class="required">*</text></text>
+      <textarea class="form-textarea" placeholder="请详细描述您遇到的问题或建议..." value="{{desc}}" bindinput="onDescInput" maxlength="2000" auto-height />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">问题截图（选填，最多3张）</text>
+      <view class="upload-area">
+        <view class="img-list">
+          <view class="img-item" wx:for="{{images}}" wx:key="*this" wx:for-item="img">
+            <image class="preview-img" src="{{img}}" mode="aspectFill" bindtap="previewImage" data-index="{{index}}" />
+            <text class="del-btn" bindtap="delImage" data-index="{{index}}">✕</text>
+          </view>
+          <view class="add-btn" wx:if="{{images.length < 3}}" bindtap="chooseImage">
+            <text class="add-icon">＋</text>
+            <text class="add-text">添加截图</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">联系方式（选填）</text>
+      <input class="form-input" placeholder="微信/手机号，方便我们联系您" value="{{contact}}" bindinput="onContactInput" maxlength="50" />
+    </view>
+
+    <view class="form-tip">
+      <text>💡 您的每一条反馈都是我们改进的动力</text>
+    </view>
+
+    <button class="submit-btn" bindtap="submitFeedback" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '✅ 提交反馈'}}
+    </button>
+  </view>
+
+  <!-- ===== 我的反馈 Tab ===== -->
+  <view class="tab-content" wx:if="{{activeTab === 'list'}}">
+    <view class="list-empty" wx:if="{{feedbackList.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无反馈记录</text>
+      <text class="empty-sub" bindtap="switchTab" data-tab="submit">点击上方「提交反馈」告诉我们</text>
+    </view>
+
+    <view class="feedback-card" wx:for="{{feedbackList}}" wx:key="id" bindtap="viewDetail" data-id="{{item.id}}" bindlongpress="onLongPress">
+      <view class="card-header">
+        <text class="card-type">{{item.type}}</text>
+        <text class="card-status {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+      <text class="card-title">{{item.title}}</text>
+      <text class="card-desc">{{item.descShort}}</text>
+      <view class="card-images" wx:if="{{item.hasImages}}">
+        <image class="card-img" src="{{img}}" mode="aspectFill" wx:for="{{item.images}}" wx:key="*this" wx:for-item="img" />
+      </view>
+      <text class="card-time">{{item.createTime}}</text>
+      <text class="card-reply" wx:if="{{item.reply}}">💬 {{item.reply}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 管理员面板（弹窗） ===== -->
+  <view class="mask" wx:if="{{showAdmin}}" bindtap="hideAdminPanel"></view>
+  <view class="admin-panel" wx:if="{{showAdmin}}">
+    <view class="admin-header">
+      <text class="admin-title">🔐 管理员面板</text>
+      <text class="admin-close" bindtap="hideAdminPanel">✕</text>
+    </view>
+
+    <view wx:if="{{!adminActive}}">
+      <input class="admin-pwd" type="text" password placeholder="请输入管理密码" value="{{adminPwd}}" bindinput="onPwdInput" />
+      <text class="pwd-error" wx:if="{{pwdError}}">❌ 密码错误，请重试</text>
+      <button class="admin-login-btn" bindtap="loginAdmin">登录</button>
+    </view>
+
+    <view class="admin-content" wx:if="{{adminActive}}">
+      <view class="admin-list-empty" wx:if="{{adminList.length === 0}}">暂无反馈</view>
+      <scroll-view scroll-y class="admin-scroll" wx:if="{{adminList.length > 0}}">
+        <view class="admin-item" wx:for="{{adminList}}" wx:key="id">
+          <view class="admin-item-header">
+            <text class="admin-item-title">{{item.title}}</text>
+            <text class="admin-item-status {{item.statusClass}}">{{item.adminStatusText}}</text>
+          </view>
+          <text class="admin-item-desc">{{item.descShort60}}{{item.descOver60}}</text>
+          <text class="admin-item-time">{{item.createTime}}</text>
+          <view class="admin-item-actions" wx:if="{{item.status === 'pending'}}">
+            <button class="action-adopt" bindtap="adoptFeedback" data-id="{{item.id}}">✅ 采纳</button>
+            <button class="action-reject" bindtap="rejectFeedback" data-id="{{item.id}}">❌ 拒绝</button>
+          </view>
+          <view class="admin-item-reply" wx:if="{{item.reply}}">💬 {{item.reply}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

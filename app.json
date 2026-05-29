@@ -1,0 +1,59 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/chat/chat",
+    "pages/healthCheck/healthCheck",
+    "pages/diet/diet",
+    "pages/dietAdvice/dietAdvice",
+    "pages/emotionSooth/emotionSooth",
+    "pages/avoidPitfalls/avoidPitfalls",
+    "pages/community/community",
+    "pages/articles/articles",
+    "pages/articleDetail/articleDetail",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/calendar/calendar",
+    "pages/favorites/favorites",
+    "pages/phoneSetting/phoneSetting",
+    "pages/serverSetting/serverSetting",
+    "pages/agreement/agreement",
+    "pages/privacy/privacy",
+    "pages/feedback/feedback",
+    "pages/about/about"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#87CEFA",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#5A8AA0",
+    "selectedColor": "#2C6F9A",
+    "backgroundColor": "#B8DEF5",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "iconPath": "images/tab_home.png",
+        "selectedIconPath": "images/tab_home_active.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "iconPath": "images/tab_profile.png",
+        "selectedIconPath": "images/tab_profile_active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "usingComponents": {},
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "requiredPrivateInfos": ["getLocation"],
+  "permission": {
+    "scope.record": {
+      "desc": "用于语音输入咨询"
+    }
+  }
+}

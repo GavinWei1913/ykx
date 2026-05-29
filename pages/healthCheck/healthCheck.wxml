@@ -1,0 +1,222 @@
+<view class="page-wrap">
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">健康打卡</view>
+    <view class="nav-right" bindtap="goCalendar">📅</view>
+  </view>
+
+  <!-- 🔒 未登录 -->
+  <view class="card login-tip-card" wx:if="{{!isLoggedIn}}">
+    <text class="login-tip-text">🔒 请先登录账号后再进行健康打卡</text>
+    <button class="btn-login-tip" bindtap="goLogin">去登录 ›</button>
+  </view>
+
+  <block wx:if="{{isLoggedIn}}">
+    <!-- 连续打卡 -->
+    <view class="streak-banner">
+      <text class="streak-icon">🔥</text>
+      <text class="streak-text">已连续打卡 {{streak}} 天</text>
+    </view>
+
+    <!-- ===== 1. 📷 皮损照片（最多6张）+ 皮损面积 → 1分 ===== -->
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title-left">
+          <text class="card-title">📷 皮损照片记录（最多6张）</text>
+          <text class="card-point-badge">+1分</text>
+        </view>
+        <text class="card-count">{{photos.length}}/6</text>
+      </view>
+      <view class="photo-grid">
+        <view wx:for="{{photos}}" wx:key="index" class="photo-item">
+          <image src="{{item}}" mode="aspectFill" class="photo-preview" bindtap="previewPhoto" data-index="{{index}}"></image>
+          <view class="photo-del" bindtap="deletePhoto" data-index="{{index}}">✕</view>
+        </view>
+        <view wx:if="{{photos.length < 6}}" class="photo-add" bindtap="uploadPhotos">
+          <text class="photo-add-icon">+</text>
+          <text class="photo-add-text">添加照片</text>
+        </view>
+      </view>
+      <!-- 皮损面积 -->
+      <view class="skin-area-row">
+        <text class="sub-label">🩹 皮损面积</text>
+        <text class="card-value-badge">{{skinArea}}</text>
+      </view>
+      <slider min="0" max="5" step="1" value="{{skinAreaValue}}" bindchange="onSkinAreaChange" block-size="18" activeColor="#2C6F9A" />
+      <view class="slider-labels">
+        <text wx:for="{{['<5%','5-10%','10-20%','20-30%','30-50%','>50%']}}" wx:key="*this" class="slider-label">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- ===== 2. 🥗 饮食照片（最多6张）+ 饮食记录（选填下方）→ 1分 ===== -->
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title-left">
+          <text class="card-title">🥗 饮食记录</text>
+          <text class="card-point-badge">+1分</text>
+        </view>
+        <text class="card-count">{{dietPhotos.length}}/6</text>
+      </view>
+      <!-- 饮食照片优先 -->
+      <view class="photo-grid">
+        <view wx:for="{{dietPhotos}}" wx:key="index" class="photo-item photo-item-sm">
+          <image src="{{item}}" mode="aspectFill" class="photo-preview" bindtap="previewDietPhoto" data-index="{{index}}"></image>
+          <view class="photo-del" bindtap="deleteDietPhoto" data-index="{{index}}">✕</view>
+        </view>
+        <view wx:if="{{dietPhotos.length < 6}}" class="photo-add photo-add-sm" bindtap="uploadDietPhotos">
+          <text class="photo-add-icon">+</text>
+        </view>
+      </view>
+      <!-- 饮食备注（选填）放照片下方 -->
+      <textarea class="input-field textarea-field" placeholder="吃了什么？记录饮食内容（选填）" value="{{dietNote}}" bindinput="onDietNoteInput" auto-height />
+    </view>
+
+    <!-- ===== 3. 🏃 运动照片（最多6张）+ 运动记录（选填下方）→ 1分 ===== -->
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title-left">
+          <text class="card-title">🏃 运动记录</text>
+          <text class="card-point-badge">+1分</text>
+        </view>
+        <text class="card-count">{{sportPhotos.length}}/6</text>
+      </view>
+      <!-- 运动照片优先 -->
+      <view class="photo-grid">
+        <view wx:for="{{sportPhotos}}" wx:key="index" class="photo-item photo-item-sm">
+          <image src="{{item}}" mode="aspectFill" class="photo-preview" bindtap="previewSportPhoto" data-index="{{index}}"></image>
+          <view class="photo-del" bindtap="deleteSportPhoto" data-index="{{index}}">✕</view>
+        </view>
+        <view wx:if="{{sportPhotos.length < 6}}" class="photo-add photo-add-sm" bindtap="uploadSportPhotos">
+          <text class="photo-add-icon">+</text>
+        </view>
+      </view>
+      <!-- 运动备注（选填）放照片下方 -->
+      <textarea class="input-field textarea-field" placeholder="运动类型及时长（选填）" value="{{sportNote}}" bindinput="onSportNoteInput" auto-height />
+    </view>
+
+    <!-- ===== 4. 😊 今日心情（5级选择）+ 选填备注 → 1分 ===== -->
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title-left">
+          <text class="card-title">😊 今日心情</text>
+          <text class="card-point-badge">+1分</text>
+        </view>
+      </view>
+      <view class="mood-grid">
+        <view wx:for="{{moods}}" wx:key="score" class="mood-item {{selectedMood === item.score ? 'mood-active' : ''}}" bindtap="selectMood" data-score="{{item.score}}">
+          <text class="mood-emoji">{{item.emoji}}</text>
+          <text class="mood-label">{{item.label}}</text>
+        </view>
+      </view>
+      <!-- 心情备注（选填） -->
+      <textarea class="input-field textarea-field" placeholder="今天心情如何？记录一下感受（选填）" value="{{moodNote}}" bindinput="onMoodNoteInput" auto-height />
+    </view>
+
+    <!-- ===== 5. 💤 睡眠质量（5星）+ 选填备注 → 1分 ===== -->
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title-left">
+          <text class="card-title">💤 睡眠质量</text>
+          <text class="card-point-badge">+1分</text>
+        </view>
+      </view>
+      <view class="star-select">
+        <text wx:for="{{starList}}" wx:key="*this" class="star {{sleepScore >= item ? 'star-active' : ''}}" bindtap="setSleep" data-score="{{item}}">★</text>
+      </view>
+      <!-- 睡眠备注（选填） -->
+      <textarea class="input-field textarea-field" placeholder="昨晚睡得怎么样？（选填）" value="{{sleepNote}}" bindinput="onSleepNoteInput" auto-height />
+    </view>
+
+    <!-- 📝 通用备注 -->
+    <view class="card">
+      <view class="card-title">📝 其他备注（选填）</view>
+      <textarea class="input-field textarea-field" placeholder="今天有什么想记录的？" value="{{note}}" bindinput="onNoteInput" auto-height />
+    </view>
+
+    <!-- ✅ 提交按钮 -->
+    <button class="btn-primary" bindtap="submitCheck">✅ 确认打卡（+{{earnedPoints}}/5分）</button>
+  </block>
+
+  <!-- 📋 打卡明细 -->
+  <view class="card history-card">
+    <view class="history-header" bindtap="toggleHistory">
+      <text class="history-title">📋 打卡明细（共{{historyRecords.length}}条）</text>
+      <text class="history-arrow">{{showHistory ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view wx:if="{{showHistory && historyRecords.length > 0}}" class="history-list">
+      <view wx:for="{{historyRecords}}" wx:key="index" class="history-item" bindtap="showRecordDetail" data-index="{{index}}">
+        <view class="history-item-header">
+          <text class="history-date">{{item.date}}</text>
+          <text class="history-points">+{{item.points}}分</text>
+        </view>
+        <view class="history-detail">
+          <text wx:if="{{item.moodDisplay}}">😊 {{item.moodDisplay}}</text>
+          <text wx:if="{{item.starsDisplay}}">💤 {{item.starsDisplay}}</text>
+          <text wx:if="{{item.photoCount > 0}}">📷 {{item.photoCount}}张照片</text>
+          <text wx:if="{{!item.moodDisplay && !item.starsDisplay && item.photoCount === 0}}" class="no-data">点击查看详情</text>
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{showHistory && historyRecords.length === 0}}" class="history-empty">
+      <text>暂无打卡记录，开始打卡吧！</text>
+    </view>
+  </view>
+
+  <!-- ====== 打卡详情弹窗 ====== -->
+  <view class="detail-mask" wx:if="{{showDetail}}" bindtap="closeDetail"></view>
+  <view class="detail-popup" wx:if="{{showDetail && detailRecord}}">
+    <view class="detail-header">
+      <text class="detail-date">{{formatDate(detailRecord.date)}} {{detailRecord.time}}</text>
+      <text class="detail-points">+{{detailRecord.points}}分</text>
+      <text class="detail-close" bindtap="closeDetail">✕</text>
+    </view>
+    <scroll-view class="detail-body" scroll-y>
+      <view wx:if="{{detailRecord.moodDisplay || detailRecord.moodNote}}" class="detail-row">
+        <text class="detail-label">😊 心情</text>
+        <text class="detail-value">{{detailRecord.moodDisplay}}{{detailRecord.moodNote ? '：'+detailRecord.moodNote : ''}}</text>
+      </view>
+      <view wx:if="{{detailRecord.skinArea}}" class="detail-row">
+        <text class="detail-label">🩹 皮损面积</text>
+        <text class="detail-value">{{detailRecord.skinArea}}</text>
+      </view>
+      <view wx:if="{{detailRecord.sportNote}}" class="detail-row">
+        <text class="detail-label">🏃 运动</text>
+        <text class="detail-value">{{detailRecord.sportNote}}</text>
+      </view>
+      <view wx:if="{{detailRecord.dietNote}}" class="detail-row">
+        <text class="detail-label">🥗 饮食记录</text>
+        <text class="detail-value">{{detailRecord.dietNote}}</text>
+      </view>
+      <view wx:if="{{detailRecord.sleepScore > 0 || detailRecord.sleepNote}}" class="detail-row">
+        <text class="detail-label">💤 睡眠</text>
+        <text class="detail-value">{{detailRecord.starsDisplay}}{{detailRecord.sleepNote ? '：'+detailRecord.sleepNote : ''}}</text>
+      </view>
+      <view wx:if="{{detailRecord.note}}" class="detail-row">
+        <text class="detail-label">📝 备注</text>
+        <text class="detail-value">{{detailRecord.note}}</text>
+      </view>
+      <!-- 皮损照片 -->
+      <view wx:if="{{detailRecord.photos && detailRecord.photos.length > 0}}" class="detail-row">
+        <text class="detail-label">📷 皮损照片（{{detailRecord.photos.length}}张）</text>
+        <scroll-view class="detail-photos" scroll-x>
+          <image wx:for="{{detailRecord.photos}}" wx:key="index" src="{{item}}" mode="aspectFill" class="detail-photo-item" bindtap="previewDetailImage" data-index="{{index}}"></image>
+        </scroll-view>
+      </view>
+      <view wx:if="{{detailRecord.sportPhotos && detailRecord.sportPhotos.length > 0}}" class="detail-row">
+        <text class="detail-label">🏃 运动照片（{{detailRecord.sportPhotos.length}}张）</text>
+        <scroll-view class="detail-photos" scroll-x>
+          <image wx:for="{{detailRecord.sportPhotos}}" wx:key="index" src="{{item}}" mode="aspectFill" class="detail-photo-item" bindtap="previewDetailImage" data-index="{{index}}"></image>
+        </scroll-view>
+      </view>
+      <view wx:if="{{detailRecord.dietPhotos && detailRecord.dietPhotos.length > 0}}" class="detail-row">
+        <text class="detail-label">🥗 饮食照片（{{detailRecord.dietPhotos.length}}张）</text>
+        <scroll-view class="detail-photos" scroll-x>
+          <image wx:for="{{detailRecord.dietPhotos}}" wx:key="index" src="{{item}}" mode="aspectFill" class="detail-photo-item" bindtap="previewDetailImage" data-index="{{index}}"></image>
+        </scroll-view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

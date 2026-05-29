@@ -1,0 +1,26 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">收藏的文章</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="fav-list">
+    <view class="card fav-card" wx:for="{{articles}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="fav-title">{{item.title}}</view>
+      <view class="fav-summary">{{item.summary}}</view>
+      <view class="fav-meta">
+        <text>{{item.date}}</text>
+        <text class="fav-remove" catchtap="removeFav" data-id="{{item.id}}">取消收藏</text>
+      </view>
+    </view>
+    <view wx:if="{{articles.length === 0}}" class="empty-state">
+      <text>暂无收藏的文章 📖</text>
+      <text style="display:block;margin-top:8px;font-size:12px;color:#B0C4D4">去科普文章页浏览收藏吧</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

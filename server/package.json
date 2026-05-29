@@ -1,0 +1,10 @@
+{
+  "name": "psoriasis-ai-proxy",
+  "version": "1.0.0",
+  "description": "银屑病AI咨询 - 豆包Doubao API代理服务 (火山引擎方舟)",
+  "main": "proxy.js",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}

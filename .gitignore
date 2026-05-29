@@ -1,0 +1,6 @@
+node_modules/
+miniapp/dist/
+server/node_modules/
+.DS_Store
+*.log
+.project.private.config.*.json

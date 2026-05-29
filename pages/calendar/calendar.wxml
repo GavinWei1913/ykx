@@ -1,0 +1,72 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">打卡日历</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="card stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalDays}}</text>
+      <text class="stat-label">总打卡天数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.streakDays}}</text>
+      <text class="stat-label">连续打卡</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.thisMonthDays}}</text>
+      <text class="stat-label">本月打卡</text>
+    </view>
+  </view>
+
+  <view class="card calendar-card">
+    <view class="calendar-header">
+      <text class="calendar-nav" bindtap="prevMonth">‹</text>
+      <text class="calendar-title">{{calendar.year}}年{{calendar.month}}月</text>
+      <text class="calendar-nav" bindtap="nextMonth">›</text>
+    </view>
+    <view class="calendar-weekdays">
+      <view wx:for="{{weekdays}}" wx:key="index" class="weekday">{{item}}</view>
+    </view>
+    <view class="calendar-days">
+      <view wx:for="{{calendar.days}}" wx:key="index" class="calendar-day {{item.isEmpty?'day-empty':''}} {{item.isToday?'day-today':''}} {{item.checked?'day-checked':''}}" bindtap="onDayTap" data-day="{{item.day}}" data-empty="{{item.isEmpty}}">
+        <view wx:if="{{!item.isEmpty}}" class="day-num">{{item.day}}</view>
+        <view wx:if="{{item.checked && !item.isEmpty}}" class="day-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选中日期的记录详情 — 使用预处理后的 suppsText（避免 .join()） -->
+  <view class="card day-detail-card" wx:if="{{selectedRecords.length > 0}}">
+    <view class="day-detail-title">{{selectedDate}} 打卡详情</view>
+    <view class="day-record-item" wx:for="{{selectedRecords}}" wx:key="index">
+      <view class="day-record-time">{{item.time}}</view>
+      <view class="day-record-points">+{{item.points}}分</view>
+      <view class="day-record-detail">{{item.summaryText}}</view>
+    </view>
+  </view>
+
+  <view class="section-title" style="padding: 0 16px 12px;">📋 打卡明细</view>
+  <view class="record-list">
+    <view class="card record-item" wx:for="{{records}}" wx:key="index">
+      <view class="record-header">
+        <text class="record-date">{{item.date}}</text>
+        <text class="record-time">{{item.time}}</text>
+        <text class="record-points">+{{item.points}}分</text>
+      </view>
+      <view class="record-detail">
+        <text wx:if="{{item.skinPhoto}}">📷 皮损照</text>
+        <text wx:if="{{item.sportPhoto}}">🏃 运动</text>
+        <text wx:if="{{item.dietPhoto}}">🍽️ 饮食</text>
+        <text wx:if="{{item.sleepScore > 0}}">😴 睡眠 {{item.sleepScore}}星</text>
+        <text wx:if="{{item.suppsText}}">💊 补剂: {{item.suppsText}}</text>
+      </view>
+    </view>
+    <view wx:if="{{records.length === 0}}" class="empty-state">暂无打卡记录 🎯</view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

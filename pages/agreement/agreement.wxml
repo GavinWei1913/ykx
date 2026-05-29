@@ -1,0 +1,29 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">用户协议</view>
+    <view class="nav-right"></view>
+  </view>
+  <view class="content-card">
+    <view class="content-title">银屑病生活助手 用户协议</view>
+    <view class="content-update">最后更新：2025年6月</view>
+    <view class="content-section">
+      <view class="section-title">一、接受条款</view>
+      <view class="section-text">欢迎使用银屑病生活助手（以下简称"本工具"）。本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议。使用本工具即表示您同意以下条款。</view>
+    </view>
+    <view class="content-section">
+      <view class="section-title">二、服务说明</view>
+      <view class="section-text">1. 本工具提供的所有信息仅供参考，不构成医疗建议。<br/>2. 您不应依赖本工具的信息替代专业医疗建议。<br/>3. 本工具不提供在线问诊、处方开具等医疗服务。<br/>4. 如有身体不适，请及时前往正规医疗机构就医。</view>
+    </view>
+    <view class="content-section">
+      <view class="section-title">三、用户行为</view>
+      <view class="section-text">1. 您承诺不会在交流区发布违规、虚假、误导性信息。<br/>2. 您理解交流区内容为用户自发发布，不代表本工具立场。<br/>3. 禁止发布处方药用量、偏方等未经科学证实的内容。</view>
+    </view>
+    <view class="content-section">
+      <view class="section-title">四、免责声明</view>
+      <view class="section-text">1. 本工具不承担因使用信息导致的任何直接或间接损失。<br/>2. 本工具可能因维护、升级需要暂停服务。<br/>3. 本协议的解释权归本工具所有。</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,72 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">避坑指南</view>
+    <view class="nav-right"></view>
+  </view>
+  <view class="page-subtitle">避开误区，科学管理</view>
+
+  <view class="card pitfall-section">
+    <view class="pitfall-section-title">💊 医疗用药篇</view>
+    <view class="pitfall-table">
+      <view class="pitfall-row" wx:for="{{medicalPitfalls}}" wx:key="index">
+        <view class="pitfall-cell pitfall-wrong">❌ {{item.wrong}}</view>
+        <view class="pitfall-cell pitfall-harm">⚠️ {{item.harm}}</view>
+        <view class="pitfall-cell pitfall-right">✅ {{item.right}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card pitfall-section">
+    <view class="pitfall-section-title">🥗 饮食营养篇</view>
+    <view class="pitfall-table">
+      <view class="pitfall-row" wx:for="{{dietPitfalls}}" wx:key="index">
+        <view class="pitfall-cell pitfall-wrong">❌ {{item.wrong}}</view>
+        <view class="pitfall-cell pitfall-harm">⚠️ {{item.harm}}</view>
+        <view class="pitfall-cell pitfall-right">✅ {{item.right}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card pitfall-section">
+    <view class="pitfall-section-title">🧴 皮肤护理篇</view>
+    <view class="pitfall-table">
+      <view class="pitfall-row" wx:for="{{skinPitfalls}}" wx:key="index">
+        <view class="pitfall-cell pitfall-wrong">❌ {{item.wrong}}</view>
+        <view class="pitfall-cell pitfall-harm">⚠️ {{item.harm}}</view>
+        <view class="pitfall-cell pitfall-right">✅ {{item.right}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card pitfall-section">
+    <view class="pitfall-section-title">🏠 生活方式篇</view>
+    <view class="pitfall-table">
+      <view class="pitfall-row" wx:for="{{lifestylePitfalls}}" wx:key="index">
+        <view class="pitfall-cell pitfall-wrong">❌ {{item.wrong}}</view>
+        <view class="pitfall-cell pitfall-harm">⚠️ {{item.harm}}</view>
+        <view class="pitfall-cell pitfall-right">✅ {{item.right}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card pitfall-section">
+    <view class="pitfall-section-title">📱 信息获取篇</view>
+    <view class="pitfall-table">
+      <view class="pitfall-row" wx:for="{{infoPitfalls}}" wx:key="index">
+        <view class="pitfall-cell pitfall-wrong">❌ {{item.wrong}}</view>
+        <view class="pitfall-cell pitfall-harm">⚠️ {{item.harm}}</view>
+        <view class="pitfall-cell pitfall-right">✅ {{item.right}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card wisdom-card">
+    <view class="wisdom-title">🌿 银屑病管理心法</view>
+    <view class="wisdom-text">接纳它，但不屈服于它。科学治疗 + 规律生活 + 平和心态 = 最佳管理方案。每个人的体质不同，适合别人的不一定适合你，耐心观察、记录、调整。</view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

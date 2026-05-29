@@ -1,0 +1,96 @@
+<view class="page-wrap">
+  <view class="safe-top-spacer"></view>
+
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">服务器设置</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="card desc-card">
+    <view class="desc-title">📡 AI 服务连接设置</view>
+    <view class="desc-text">
+      真机（手机）测试时，微信小程序无法访问电脑上的 localhost，需要使用<text style="font-weight:600;color:#2A4A5A;">局域网 IP 地址</text>来连接。
+    </view>
+    <view class="desc-highlight">
+      💡 手机和电脑需要连接<text style="font-weight:700;">同一个 Wi-Fi 网络</text>，填写的 IP 地址是<text style="font-weight:700;">电脑</text>的局域网 IP。
+    </view>
+  </view>
+
+  <!-- IP 输入 -->
+  <view class="card ip-card">
+    <view class="ip-label">🔗 AI 服务器地址（IP:端口）</view>
+    <view class="ip-input-wrap">
+      <input class="ip-input" type="text" placeholder="例如: 192.168.1.100:3001" value="{{serverIp}}" bindinput="onIpInput" />
+      <view class="btn-save {{!ipModified ? 'btn-save-disabled' : ''}}" bindtap="saveIp">保存</view>
+    </view>
+  </view>
+
+  <!-- 连接状态 -->
+  <view class="card status-card">
+    <view class="status-row">
+      <view class="status-dot {{statusDotClass}}"></view>
+      <text class="status-text">{{statusText}}</text>
+      <text class="status-ip">{{currentIp || '未设置'}}</text>
+    </view>
+    <view class="btn-test" bindtap="testConnection">🔄 测试连接</view>
+  </view>
+
+  <!-- ====== 自动检测（新增） ====== -->
+  <view class="card scan-card">
+    <view class="scan-header">
+      <view class="scan-title">🔍 自动检测局域网中的 AI 服务</view>
+      <view class="btn-scan {{isScanning ? 'btn-scan-disabled' : ''}}" bindtap="autoDetect">
+        {{isScanning ? '扫描中...' : '开始检测'}}
+      </view>
+    </view>
+    <view class="scan-desc">点击「开始检测」，自动扫描局域网中正在运行 AI 代理服务的电脑。</view>
+    
+    <!-- 检测结果列表 -->
+    <block wx:if="{{scanResults.length > 0}}">
+      <view class="scan-result-title">✅ 检测到以下设备：</view>
+      <view class="scan-result-list">
+        <view class="scan-result-item" wx:for="{{scanResults}}" wx:key="address" bindtap="useDetectedIp" data-ip="{{item.address}}">
+          <view class="scan-result-ip">📌 {{item.address}}</view>
+          <view class="scan-result-info">{{item.hostname}} · {{item.model}}</view>
+          <view class="scan-result-tap">点此填入</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{isScanning}}">
+      <view class="scan-loading">
+        <view class="scan-loading-icon">⟳</view>
+        <view class="scan-loading-text">正在扫描 192.168.x.x 和 10.x.x.x 网段...</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 快速选择（常见 IP） -->
+  <view class="card quick-card">
+    <view class="quick-title">📋 常见局域网 IP（点按快速填入）</view>
+    <view class="quick-grid">
+      <view class="quick-chip" wx:for="{{commonIps}}" wx:key="*this" bindtap="quickFill" data-ip="{{item}}">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 获取电脑IP的步骤提示 -->
+  <view class="card step-card">
+    <view class="step-title">🔍 如何获取电脑的局域网 IP？</view>
+    <view class="step-item"><text style="font-weight:600;">Windows 用户：</text></view>
+    <view class="step-item">1. 按 <text style="background:#e8f4fc;padding:0 4px;border-radius:3px;">Win + R</text> 打开运行窗口</view>
+    <view class="step-item">2. 输入 <text style="background:#e8f4fc;padding:0 4px;border-radius:3px;">cmd</text> 并回车</view>
+    <view class="step-item">3. 在黑色窗口中输入 <text style="background:#e8f4fc;padding:0 4px;border-radius:3px;font-weight:600;">ipconfig</text> 并回车</view>
+    <view class="step-item">4. 找到 <text style="color:#2C6F9A;font-weight:600;">IPv4 地址</text>，形如 <text style="background:#e8f4fc;padding:0 4px;border-radius:3px;">192.168.x.x</text></view>
+    <view style="height:8px;"></view>
+    <view class="step-item"><text style="font-weight:600;">或者直接看 proxy 终端窗口：</text></view>
+    <view class="step-item">启动 proxy 后，终端窗口会显示 <text style="background:#e8f4fc;padding:0 4px;border-radius:3px;">📱 手机真机测试地址</text>，直接复制 IP 填入即可</view>
+  </view>
+
+  <view class="card tip-card">
+    <view class="tip-text">💡 设置后，AI 对话功能将在手机真机测试时通过你填写的 IP 连接代理服务。请在填写后点击「测试连接」验证是否连通。</view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

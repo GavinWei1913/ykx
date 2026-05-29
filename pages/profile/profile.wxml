@@ -1,0 +1,79 @@
+<view class="page-wrap">
+  <view class="safe-top-spacer"></view>
+
+  <!-- ====== 未登录 ====== -->
+  <block wx:if="{{!isLoggedIn}}">
+    <view class="login-prompt-card">
+      <view class="login-prompt-icon">✦</view>
+      <text class="login-prompt-title">登录账号</text>
+      <text class="login-prompt-desc">登录后可发布交流、健康打卡、收藏文章</text>
+      <button class="btn-login-primary" bindtap="goLogin">登录 / 注册</button>
+    </view>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="goAgreement"><text class="menu-label">📄 用户协议</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goPrivacy"><text class="menu-label">🔒 隐私政策</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goFeedback"><text class="menu-label">📝 意见反馈</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goAbout"><text class="menu-label">ℹ️ 关于我们</text><text class="menu-arrow">›</text></view>
+    </view>
+  </block>
+
+  <!-- ====== 已登录 ====== -->
+  <block wx:else>
+    <view class="profile-header">
+      <view class="avatar-wrap" bindtap="changeAvatar">
+        <image class="avatar" src="{{avatar || '../../images/default_avatar.png'}}" mode="aspectFill"></image>
+        <view class="avatar-edit">换头像</view>
+      </view>
+      <view class="profile-info">
+        <text class="profile-name">{{nickname || '用户'}}</text>
+        <text class="profile-phone">{{phone}}</text>
+      </view>
+    </view>
+
+    <!-- 积分 + 统计 -->
+    <view class="stats-row">
+      <view class="stats-item"><text class="stats-value">{{points}}</text><text class="stats-label">总积分</text></view>
+      <view class="stats-item"><text class="stats-value">{{totalCheckDays}}</text><text class="stats-label">打卡天数</text></view>
+      <view class="stats-item"><text class="stats-value">{{continuousDays}}</text><text class="stats-label">🔥连续打卡</text></view>
+    </view>
+
+    <!-- ====== 本周打卡进度（周一~周日）====== -->
+    <view class="card week-card">
+      <view class="week-header">
+        <text class="week-title">📅 本周打卡</text>
+        <text class="week-count">{{weekCheckedCount}}/7 天</text>
+      </view>
+      <view class="week-grid">
+        <view wx:for="{{weekDays}}" wx:key="*this" class="week-cell">
+          <view class="week-dot {{weekChecked[index] ? 'week-dot-active' : ''}}">
+            <text class="week-dot-text">{{weekChecked[index] ? '✓' : ''}}</text>
+          </view>
+          <text class="week-label">{{item}}</text>
+        </view>
+      </view>
+      <!-- 进度条 -->
+      <view class="week-bar-bg">
+        <view class="week-bar-fill" style="width: {{(weekCheckedCount / 7) * 100}}%;"></view>
+      </view>
+    </view>
+
+    <!-- 功能入口 -->
+    <view class="feature-grid">
+      <view class="feature-item" bindtap="goFavorites"><view class="feature-icon-circle icon-fav">❤️</view><text class="feature-label">收藏文章</text></view>
+      <view class="feature-item" bindtap="goCalendar"><view class="feature-icon-circle icon-cal">📅</view><text class="feature-label">打卡日历</text></view>
+      <view class="feature-item" bindtap="goPhoneSetting"><view class="feature-icon-circle icon-account">⚙️</view><text class="feature-label">账号设置</text></view>
+    </view>
+
+    <!-- 菜单 -->
+    <view class="menu-list">
+      <view class="menu-item" bindtap="goAgreement"><text class="menu-label">📄 用户协议</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goPrivacy"><text class="menu-label">🔒 隐私政策</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goFeedback"><text class="menu-label">📝 意见反馈</text><text class="menu-arrow">›</text></view>
+      <view class="menu-item" bindtap="goAbout"><text class="menu-label">ℹ️ 关于我们</text><text class="menu-arrow">›</text></view>
+    </view>
+
+    <button class="btn-logout" bindtap="doLogout">退出登录</button>
+  </block>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

@@ -1,0 +1,290 @@
+/* 饮食建议页面 v6.3 — 修复导航栏高度 + 恢复WXML函数调用 */
+/* ★ v6.3: 添加 padding-top:44px 确保导航栏高度与 healthCheck/emotionSooth/avoidPitfalls 一致 */
+.page-wrap {
+  padding-top: 44px;
+  padding-bottom: 40px;
+  background: #F5F9FC;
+  min-height: 100vh;
+}
+
+/* ====== 顶部导航（与全局保持一致 height:44px） ====== */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #C0E4FA 0%, #B8DEF5 100%);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(44, 111, 154, 0.06);
+}
+.nav-back {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #2C6F9A;
+  border-radius: 50%;
+}
+.nav-back:active { background: rgba(44, 111, 154, 0.1); }
+.nav-title {
+  font-size: 17px; font-weight: 700; color: #1A4A6A;
+  flex: 1; text-align: center;
+}
+.nav-right { width: 36px; }
+
+/* ====== 子导航 ====== */
+.sub-nav { margin: 0 12px 4px; }
+.sub-tab-bar { position: relative; }
+.sub-tab-scroll {
+  display: flex; flex-wrap: nowrap; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.sub-tab-scroll::-webkit-scrollbar { display: none; }
+.sub-tab-item {
+  flex-shrink: 0; display: inline-flex; padding: 6px 14px;
+  border-radius: 16px; background: #E8F0F6; font-size: 12px;
+  color: #5A8AA0; margin-right: 6px; transition: all 0.2s;
+}
+.sub-tab-active { background: #2C6F9A !important; color: #fff !important; font-weight: 600; }
+.sub-tab-label { font-size: 12px; color: #8A9AA8; padding: 4px 0; }
+
+/* ====== 安全提醒 ====== */
+.safety-banner {
+  background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  border-radius: 10px; margin: 6px 12px 8px; padding: 8px 10px;
+  display: flex; align-items: flex-start; gap: 6px;
+  border-left: 3px solid #FF9800;
+}
+.safety-icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+.safety-text { font-size: 10px; color: #8D6E3F; line-height: 1.5; flex: 1; }
+
+/* ====== 一级主导航（大卡片按钮） ====== */
+.main-nav-cards {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin: 4px 12px 10px;
+}
+.main-nav-card {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 14px 8px;
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(44,111,154,0.06);
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+.main-nav-card-active {
+  border-color: #2C6F9A;
+  background: linear-gradient(135deg, #E8F4FD, #D0E8F6);
+  box-shadow: 0 4px 16px rgba(44,111,154,0.12);
+}
+.main-nav-icon { font-size: 24px; margin-bottom: 4px; }
+.main-nav-name { font-size: 12px; font-weight: 600; color: #2C3E50; }
+.main-nav-card-active .main-nav-name { color: #1A5A7A; }
+
+/* ====== 搜索框 ====== */
+.search-box {
+  margin: 4px 12px 6px; background: #fff; border-radius: 20px;
+  padding: 7px 12px; display: flex; align-items: center;
+  border: 1px solid #E0ECF2;
+}
+.search-icon { font-size: 14px; margin-right: 6px; }
+.search-input { flex: 1; font-size: 13px; color: #2C3E50; }
+
+/* ====== 食材计数 ====== */
+.food-count { padding: 6px 16px 2px; font-size: 11px; color: #8A9AA8; }
+
+/* ====== 食材卡片 ====== */
+.food-card {
+  margin: 5px 12px; background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(44,111,154,0.05);
+  overflow: hidden; padding: 11px 13px 9px;
+}
+.food-header { margin-bottom: 5px; }
+.food-name-row { display: flex; align-items: center; gap: 6px; }
+.food-cat-icon { font-size: 16px; }
+.food-name { font-size: 15px; font-weight: 600; color: #2C3E50; }
+.food-cat-tag { font-size: 9px; color: #5A8AA0; background: #E8F0F6; padding: 1px 7px; border-radius: 7px; }
+
+/* 营养标签 */
+.food-nutrition-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
+.nutrition-tag { font-size: 10px; background: #E8F5E9; color: #2E7D32; padding: 1px 7px; border-radius: 8px; font-weight: 500; }
+
+/* 功效 */
+.food-effect-row { display: flex; align-items: flex-start; gap: 4px; margin-bottom: 5px; }
+.effect-icon { font-size: 12px; margin-top: 1px; }
+.effect-text { font-size: 12px; color: #5A8AA0; line-height: 1.5; flex: 1; }
+
+/* 详细内容 */
+.food-detail-row { display: flex; flex-direction: column; margin-top: 3px; padding-top: 3px; border-top: 1px solid #f5f5f5; }
+.food-detail-row:first-of-type { border-top: none; padding-top: 0; }
+.detail-label { font-size: 10px; color: #8A9AA8; font-weight: 600; display: block; margin-bottom: 1px; }
+.detail-text { font-size: 12px; color: #444; line-height: 1.5; display: block; }
+
+/* 空状态 */
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 50px 20px; }
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-text { font-size: 13px; color: #8A9AA8; }
+
+/* ====== 避免食材 ====== */
+.avoid-intro { background: #FFF8E1; border-radius: 12px; padding: 12px; margin: 6px 12px; }
+.avoid-intro-title { font-size: 14px; font-weight: 700; color: #E65100; display: block; margin-bottom: 3px; }
+.avoid-intro-desc { font-size: 11px; color: #8D6E3F; line-height: 1.5; }
+.avoid-category { margin: 0 12px 10px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.avoid-cat-header { padding: 8px 12px; }
+.avoid-cat-name { font-size: 13px; font-weight: 600; color: #fff; }
+.avoid-item { background: #fff; padding: 9px 12px; border-bottom: 1px solid #f5f5f5; }
+.avoid-item:last-child { border-bottom: none; }
+.avoid-item-header { margin-bottom: 3px; }
+.avoid-item-name { font-size: 13px; font-weight: 500; color: #2C3E50; }
+.avoid-item-reason { font-size: 11px; color: #888; line-height: 1.5; }
+.reminder-card { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-radius: 12px; padding: 12px; margin: 0 12px 14px; }
+.reminder-title { font-size: 13px; font-weight: 700; color: #2E7D32; display: block; margin-bottom: 5px; }
+.reminder-text { display: block; font-size: 11px; color: #388E3C; line-height: 1.7; }
+
+/* ====== 💊 补充剂 ====== */
+.sup-section { padding: 0 12px; }
+.sup-intro-card {
+  background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+  border-radius: 12px; padding: 12px; margin-bottom: 10px;
+}
+.sup-intro-title { font-size: 15px; font-weight: 700; color: #1565C0; display: block; margin-bottom: 4px; }
+.sup-intro-desc { font-size: 11px; color: #5C6BC0; line-height: 1.5; }
+
+/* 补充剂分组卡片 */
+.sup-group-card {
+  background: #fff; border-radius: 14px; margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04); overflow: hidden;
+}
+.sup-group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 14px; background: #FAFCFE;
+  border-bottom: 1px solid #f0f0f0;
+}
+.sup-group-title-row { display: flex; align-items: center; gap: 8px; }
+.sup-group-icon { font-size: 18px; }
+.sup-group-name { font-size: 14px; font-weight: 700; color: #2C3E50; }
+.sup-group-arrow { font-size: 12px; color: #8A9AA8; transition: transform 0.2s; }
+
+/* 补充剂单项 */
+.sup-group-body { padding: 8px 12px 12px; }
+.sup-item-card {
+  background: #FAFCFE; border-radius: 10px; margin-bottom: 8px;
+  padding: 11px 12px;
+}
+.sup-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.sup-item-name { font-size: 14px; font-weight: 700; color: #2C3E50; }
+.sup-item-badge { font-size: 9px; padding: 1px 7px; border-radius: 7px; font-weight: 500; }
+.sup-item-section { margin-bottom: 6px; }
+.sup-item-label { font-size: 10px; font-weight: 600; color: #2C6F9A; display: block; margin-bottom: 1px; }
+.sup-item-value { font-size: 12px; color: #444; line-height: 1.6; display: block; }
+.dose-value { font-size: 13px; color: #E65100; font-weight: 500; }
+.sup-item-safety { background: #FFF8E1; padding: 6px 8px; border-radius: 6px; }
+.sup-item-safety .sup-item-label { color: #F57F17; }
+
+/* 风险提示 */
+.risk-card { background: #FFF3E0; border-radius: 12px; padding: 12px; margin: 12px 0; border-left: 3px solid #FF9800; }
+.risk-title { font-size: 13px; font-weight: 700; color: #E65100; display: block; margin-bottom: 6px; }
+.risk-item { display: block; font-size: 11px; color: #8D6E3F; line-height: 1.7; padding-left: 3px; }
+
+/* ===================================================================
+   🌊 地中海食谱
+   =================================================================== */
+.med-section { padding: 0 12px; }
+
+/* 爆发期警告 */
+.med-warning-banner {
+  background: linear-gradient(135deg, #FFF0F0, #FFE0E0);
+  border-radius: 14px; padding: 12px; margin-bottom: 12px;
+  border: 1.5px solid #F44336;
+  box-shadow: 0 2px 12px rgba(244,67,54,0.08);
+}
+.med-warning-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.med-warning-icon { font-size: 18px; flex-shrink: 0; }
+.med-warning-title { font-size: 14px; font-weight: 700; color: #D32F2F; }
+.med-warning-body { display: flex; flex-direction: column; gap: 4px; }
+.med-warning-item { display: block; font-size: 11px; color: #C62828; line-height: 1.6; padding-left: 10px; border-left: 2px solid rgba(244,67,54,0.2); }
+
+/* 概述 */
+.med-intro { background: linear-gradient(135deg, #E8F4FD, #C8E6F6); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.med-intro-title { font-size: 17px; font-weight: 700; color: #1A5A7A; display: block; margin-bottom: 3px; }
+.med-intro-subtitle { font-size: 11px; color: #2C6F9A; display: block; margin-bottom: 8px; line-height: 1.4; }
+.med-intro-desc { font-size: 12px; color: #3A6A8A; line-height: 1.7; display: block; }
+
+/* 板块标题 */
+.med-block-title { font-size: 15px; font-weight: 700; color: #1A5A7A; margin: 16px 0 8px; display: block; }
+
+/* 六大核心原则 */
+.med-principles { display: flex; flex-direction: column; gap: 6px; }
+.med-principle-card { display: flex; align-items: flex-start; gap: 10px; background: #fff; border-radius: 12px; padding: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.med-principle-icon-wrap { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #D4EDDA, #C3E6CB); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.med-principle-icon { font-size: 18px; }
+.med-principle-info { flex: 1; }
+.med-principle-title { font-size: 13px; font-weight: 600; color: #2C3E50; display: block; margin-bottom: 2px; }
+.med-principle-desc { font-size: 11px; color: #6A7A88; line-height: 1.5; display: block; }
+
+/* 食材分类 */
+.med-foodgroups { display: flex; flex-direction: column; gap: 6px; }
+.med-foodgroup-card { background: #fff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.med-foodgroup-header { margin-bottom: 4px; }
+.med-foodgroup-name { font-size: 14px; font-weight: 700; }
+.med-foodgroup-items { font-size: 11px; color: #5A6A78; line-height: 1.7; display: block; }
+
+/* ====== 🌟 食材搭配推荐 ====== */
+.med-pairings { display: flex; flex-direction: column; gap: 8px; }
+.med-pairing-card {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border-radius: 14px; padding: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  border: 1px solid #E8F0F6;
+}
+.med-pairing-visual {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+.med-pairing-visual-text { line-height: 1; }
+.med-pairing-info { flex: 1; min-width: 0; }
+.med-pairing-combo { font-size: 14px; font-weight: 700; color: #2C3E50; display: block; margin-bottom: 4px; }
+.med-pairing-tags { display: flex; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; }
+.med-pairing-tag {
+  font-size: 14px; width: 24px; height: 24px; border-radius: 6px;
+  background: #F0F8F0; display: flex; align-items: center; justify-content: center;
+}
+.med-pairing-desc { font-size: 11px; color: #6A7A88; line-height: 1.5; display: block; }
+
+/* ====== 🍽️ 食谱范例 ====== */
+.med-mealplan-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.med-mealplan-day { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px dashed #D4E2ED; }
+.med-mealplan-day-text { font-size: 15px; font-weight: 700; color: #2C6F9A; }
+.med-mealplan-plate { font-size: 22px; }
+.med-meal-item { display: flex; gap: 10px; margin-bottom: 12px; }
+.med-meal-item:last-child { margin-bottom: 0; }
+.med-meal-time { flex-shrink: 0; }
+.med-meal-time-text {
+  font-size: 10px; color: #2C6F9A; background: #E8F4FD;
+  padding: 3px 10px; border-radius: 8px;
+  display: inline-block; white-space: nowrap;
+  font-weight: 600;
+}
+.med-meal-content { flex: 1; min-width: 0; }
+.med-meal-content-text { font-size: 12px; color: #2C3E50; line-height: 1.6; display: block; }
+.med-meal-anti { background: #F0F8E8; border-radius: 6px; padding: 6px 8px; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px; }
+.med-meal-anti-label { font-size: 10px; color: #388E3C; font-weight: 600; flex-shrink: 0; }
+.med-meal-anti-text { font-size: 10px; color: #4A8A4A; line-height: 1.4; flex: 1; }
+
+/* 六大益处 */
+.med-benefits { display: flex; flex-direction: column; gap: 6px; }
+.med-benefit-card { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.med-benefit-header { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.med-benefit-icon { font-size: 16px; }
+.med-benefit-title { font-size: 13px; font-weight: 600; color: #2C3E50; }
+.med-benefit-desc { font-size: 11px; color: #5A6A78; line-height: 1.6; display: block; padding-left: 22px; }
+
+/* 小贴士 */
+.med-tips-card { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-radius: 14px; padding: 12px; margin: 12px 0 14px; }
+.med-tips-title { font-size: 13px; font-weight: 700; color: #2E7D32; display: block; margin-bottom: 6px; }
+.med-tips-item { display: block; font-size: 11px; color: #388E3C; line-height: 1.8; padding-left: 3px; }
+
+/* 底部声明 */
+.disclaimer { margin: 20px 16px 16px; padding: 10px; background: #f8f8f8; border-radius: 8px; font-size: 10px; color: #999; text-align: center; line-height: 1.5; }

@@ -1,0 +1,2 @@
+/* 文章详情 v4 — 天蓝色 */
+.article-content{margin:16px;padding:18px;border-radius:12px;background:#B8DEF5}.detail-title{font-size:18px;color:#2C6F9A;font-weight:600;margin-bottom:8px;line-height:1.4}.detail-meta{font-size:11px;color:#5A8AA0;margin-bottom:16px;display:flex;gap:12px}.detail-body{font-size:14px;color:#2A4A5A;line-height:2;white-space:pre-wrap;word-break:break-word}.fav-bar{padding:0 16px;margin-bottom:12px}

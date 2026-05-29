@@ -1,0 +1,48 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">饮食建议</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="search-box">
+    <text class="search-icon">🔍</text>
+    <input class="search-input" placeholder="搜索食材..." value="{{searchKey}}" bindinput="onSearch" />
+  </view>
+
+  <view class="tab-bar">
+    <view class="tab-item {{tabIndex === 0 ? 'tab-active' : ''}}" bindtap="switchTab" data-index="0">推荐食材</view>
+    <view class="tab-item {{tabIndex === 1 ? 'tab-active' : ''}}" bindtap="switchTab" data-index="1">谨慎忌口</view>
+  </view>
+
+  <view class="food-list">
+    <view class="card food-card" wx:for="{{filteredFoods}}" wx:key="id">
+      <view class="food-name">{{item.name}}</view>
+      <view class="food-desc">{{item.desc}}</view>
+      <view class="food-reason">{{item.reason}}</view>
+    </view>
+  </view>
+
+  <view class="card post-card">
+    <view class="post-title">📝 饮食心得分享</view>
+    <textarea class="post-input" placeholder="分享您的饮食经验..." value="{{postContent}}" bindinput="onPostInput"></textarea>
+    <view class="post-warning">⚠️ 本平台仅为经验分享，请遵医嘱安排饮食</view>
+    <button class="btn-primary" bindtap="submitPost">发布</button>
+  </view>
+
+  <view class="post-list">
+    <view class="card post-item" wx:for="{{posts}}" wx:key="id">
+      <view class="post-user">{{item.user}} · {{item.time}}</view>
+      <view class="post-content">{{item.content}}</view>
+      <view class="post-actions">
+        <text class="action-btn {{item.liked ? 'action-active' : ''}}" bindtap="toggleLike" data-id="{{item.id}}">👍 {{item.likes}}</text>
+        <text class="action-btn {{item.faved ? 'action-active' : ''}}" bindtap="toggleFav" data-id="{{item.id}}">⭐ {{item.favs}}</text>
+      </view>
+    </view>
+    <view wx:if="{{posts.length === 0}}" class="empty-state">暂无动态，来做第一个分享者吧</view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

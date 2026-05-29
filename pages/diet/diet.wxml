@@ -1,0 +1,320 @@
+<view class="page-wrap">
+  <view class="safe-top-spacer"></view>
+  
+  <!-- ==== 顶部导航 ==== -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">饮食指南 · 营养管理</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- ==== 二级导航（食材库子分类） ==== -->
+  <view class="sub-nav">
+    <view class="sub-tab-bar" wx:if="{{activeTab == 'food'}}">
+      <scroll-view class="sub-tab-scroll" scroll-x enable-flex>
+        <view wx:for="{{foodSubTabs}}" wx:key="id"
+          class="sub-tab-item {{activeSubTab == item.id ? 'sub-tab-active' : ''}}"
+          bindtap="switchFoodSubTab" data-id="{{item.id}}">
+          <text>{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="sub-tab-bar" wx:elif="{{activeTab == 'avoid'}}">
+      <view class="sub-tab-label">⚠️ 应避免或注意的食材</view>
+    </view>
+    <view class="sub-tab-bar" wx:elif="{{activeTab == 'supplement'}}">
+      <view class="sub-tab-label">💊 营养补充剂 · 按功能分类</view>
+    </view>
+    <view class="sub-tab-bar" wx:elif="{{activeTab == 'mediterranean'}}">
+      <view class="sub-tab-label">🌊 地中海饮食 · 银屑病抗炎食谱</view>
+    </view>
+  </view>
+
+  <!-- ==== 安全提醒 ==== -->
+  <view class="safety-banner">
+    <text class="safety-icon">⚠️</text>
+    <text class="safety-text">饮食建议仅为辅助调理参考，不能替代规范医疗方案。个体差异大，新食材请从少量开始测试。</text>
+  </view>
+
+  <!-- ==== 一级主导航（大卡片按钮） ==== -->
+  <view class="main-nav-cards">
+    <view wx:for="{{mainTabs}}" wx:key="id"
+      class="main-nav-card {{activeTab == item.id ? 'main-nav-card-active' : ''}}"
+      bindtap="switchMainTab" data-id="{{item.id}}">
+      <text class="main-nav-icon">{{item.icon}}</text>
+      <text class="main-nav-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- =============================================
+        一级：🥗 食材库
+        ============================================= -->
+  <block wx:if="{{activeTab == 'food'}}">
+    <!-- 搜索框 -->
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索食材名称、营养素、功效…" value="{{searchVal}}" bindinput="onSearch" />
+    </view>
+
+    <view class="food-count">
+      <text>共 {{filteredFoods.length}} 种食材</text>
+    </view>
+
+    <view wx:if="{{filteredFoods.length == 0}}" class="empty-state">
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">未找到相关食材，换个关键词试试</text>
+    </view>
+
+    <!-- 食材卡片列表 -->
+    <view wx:for="{{filteredFoods}}" wx:key="id" class="food-card">
+      <view class="food-header">
+        <view class="food-name-row">
+          <text class="food-cat-icon">
+            {{item.cat == 'vegetable' ? '🥬' : item.cat == 'fruit' ? '🍎' : item.cat == 'protein' ? '🥩' : item.cat == 'nut' ? '🥜' : item.cat == 'staple' ? '🌾' : '🌿'}}
+          </text>
+          <text class="food-name">{{item.name}}</text>
+          <text class="food-cat-tag">{{catName(item.cat)}}</text>
+        </view>
+      </view>
+      <view class="food-nutrition-tags">
+        <text wx:for="{{getNutritionTags(item.nutrition)}}" wx:for-item="tag" wx:key="*this" class="nutrition-tag">{{tag}}</text>
+      </view>
+      <view class="food-effect-row">
+        <text class="effect-icon">✨</text>
+        <text class="effect-text">{{item.effect}}</text>
+      </view>
+      <view class="food-detail-row">
+        <text class="detail-label">🥗 营养价值</text>
+        <text class="detail-text">{{item.nutrition}}</text>
+      </view>
+      <view class="food-detail-row">
+        <text class="detail-label">💡 食用建议</text>
+        <text class="detail-text">{{item.tips}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- =============================================
+        一级：⚠️ 避免食材
+        ============================================= -->
+  <block wx:elif="{{activeTab == 'avoid'}}">
+    <view class="avoid-intro">
+      <text class="avoid-intro-title">⚠️ 需要避免或注意的食材</text>
+      <text class="avoid-intro-desc">以下食材需要特别注意，有的可能需要暂时忌口，有的是要注意适量。个体差异大，建议记录自己的饮食反应。</text>
+    </view>
+
+    <view class="avoid-category">
+      <view class="avoid-cat-header" style="background:linear-gradient(135deg,#F44336,#D32F2F);">
+        <text class="avoid-cat-name">🔴 明确的促炎与刺激物（建议严格避免）</text>
+      </view>
+      <block wx:for="{{avoidFoods}}" wx:key="*this">
+        <view wx:if="{{item.level == 'red'}}" class="avoid-item">
+          <view class="avoid-item-header"><text class="avoid-item-name">🚫 {{item.name}}</text></view>
+          <text class="avoid-item-reason">{{item.reason}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="avoid-category">
+      <view class="avoid-cat-header" style="background:linear-gradient(135deg,#FF9800,#F57C00);">
+        <text class="avoid-cat-name">🟡 高度警惕（个体差异大 · 建议观察测试）</text>
+      </view>
+      <block wx:for="{{avoidFoods}}" wx:key="*this">
+        <view wx:if="{{item.level == 'yellow'}}" class="avoid-item">
+          <view class="avoid-item-header"><text class="avoid-item-name">⚠️ {{item.name}}</text></view>
+          <text class="avoid-item-reason">{{item.reason}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="avoid-category">
+      <view class="avoid-cat-header" style="background:linear-gradient(135deg,#FFB74D,#FFA726);">
+        <text class="avoid-cat-name">🟠 可能诱发/加重（留心观察 · 因人而异）</text>
+      </view>
+      <block wx:for="{{avoidFoods}}" wx:key="*this">
+        <view wx:if="{{item.level == 'orange'}}" class="avoid-item">
+          <view class="avoid-item-header"><text class="avoid-item-name">👁️ {{item.name}}</text></view>
+          <text class="avoid-item-reason">{{item.reason}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="reminder-card">
+      <text class="reminder-title">📝 核心提醒</text>
+      <text class="reminder-text">① 记录自己：吃了新食物后留意几天身体变化，总结个人食谱</text>
+      <text class="reminder-text">② 管理肠道：规律作息和舒缓压力对修复肠漏同样重要</text>
+      <text class="reminder-text">③ 效果看长期：食疗需要坚持3-6个月才能看到明显效果</text>
+    </view>
+  </block>
+
+  <!-- =============================================
+        一级：💊 营养补剂（按功能分类）
+        ============================================= -->
+  <block wx:elif="{{activeTab == 'supplement'}}">
+    <view class="sup-section">
+      <view class="sup-intro-card">
+        <text class="sup-intro-title">💊 营养补充剂 · 按功能分类</text>
+        <text class="sup-intro-desc">以下推荐均基于银屑病相关临床研究。建议从明确缺乏的项目入手，逐一尝试，每次给补剂3个月观察期。</text>
+      </view>
+
+      <view wx:for="{{supplements}}" wx:key="groupName" class="sup-group-card">
+        <!-- 分组标题（可折叠） -->
+        <view class="sup-group-header" bindtap="toggleSupGroup" data-group="{{item.groupName}}">
+          <view class="sup-group-title-row">
+            <text class="sup-group-icon">{{item.groupIcon}}</text>
+            <text class="sup-group-name">{{item.groupName}}</text>
+          </view>
+          <text class="sup-group-arrow">{{supExpandGroups[item.groupName] ? '▼' : '▶'}}</text>
+        </view>
+
+        <!-- 分组内容 -->
+        <view class="sup-group-body" wx:if="{{supExpandGroups[item.groupName]}}">
+          <view wx:for="{{item.items}}" wx:for-item="sup" wx:key="*this" class="sup-item-card" style="border-left:4px solid {{item.groupColor}};">
+            <view class="sup-item-header">
+              <text class="sup-item-name">{{sup.name}}</text>
+              <text class="sup-item-badge" style="background:{{item.groupColor}}15;color:{{item.groupColor}}">{{sup.badge}}</text>
+            </view>
+            <view class="sup-item-section">
+              <text class="sup-item-label">✨ 功效</text>
+              <text class="sup-item-value">{{sup.effect}}</text>
+            </view>
+            <view class="sup-item-section">
+              <text class="sup-item-label">📊 推荐剂量</text>
+              <text class="sup-item-value dose-value">{{sup.dose}}</text>
+            </view>
+            <view class="sup-item-section">
+              <text class="sup-item-label">🥗 食物来源</text>
+              <text class="sup-item-value">{{sup.foods}}</text>
+            </view>
+            <view class="sup-item-section sup-item-safety">
+              <text class="sup-item-label">⚠️ 安全提醒</text>
+              <text class="sup-item-value">{{sup.safety}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="risk-card">
+        <text class="risk-title">⚠️ 补充剂使用核心原则</text>
+        <text class="risk-item">① 安全性排序：优先膳食摄取，其次才是补充剂</text>
+        <text class="risk-item">② 单一不超量：锌、硒等微量元素过量即有毒性</text>
+        <text class="risk-item">③ 补充前查血：维生素D、锌查血结果指导精准补充</text>
+        <text class="risk-item">④ 注意相互作用：锌与钙铁分开服，鱼油与抗凝血药间隔</text>
+        <text class="risk-item">⑤ 给补剂3个月观察期，皮肤改善需要时间</text>
+        <text class="risk-item">⑥ 选择补充剂在于精准和必要，不是越多越好</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- =============================================
+        一级：🌊 地中海饮食
+        ============================================= -->
+  <block wx:elif="{{activeTab == 'mediterranean'}}">
+    <view class="med-section">
+
+      <!-- ⚠️ 爆发期警告 -->
+      <view class="med-warning-banner">
+        <view class="med-warning-header">
+          <text class="med-warning-icon">❗</text>
+          <text class="med-warning-title">{{mediterranean.warning.title}}</text>
+        </view>
+        <view class="med-warning-body">
+          <text wx:for="{{mediterranean.warning.items}}" wx:for-item="item" wx:key="*this" class="med-warning-item">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 概述 -->
+      <view class="med-intro">
+        <text class="med-intro-title">{{mediterranean.overview.title}}</text>
+        <text class="med-intro-subtitle">{{mediterranean.overview.subtitle}}</text>
+        <text class="med-intro-desc">{{mediterranean.overview.desc}}</text>
+      </view>
+
+      <!-- 核心原则 -->
+      <view class="med-block-title">📋 六大核心原则</view>
+      <view class="med-principles">
+        <view wx:for="{{mediterranean.principles}}" wx:key="*this" class="med-principle-card">
+          <view class="med-principle-icon-wrap"><text class="med-principle-icon">{{item.icon}}</text></view>
+          <view class="med-principle-info">
+            <text class="med-principle-title">{{item.title}}</text>
+            <text class="med-principle-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 食材分类 -->
+      <view class="med-block-title">🛒 食材分类指南</view>
+      <view class="med-foodgroups">
+        <view wx:for="{{mediterranean.foodGroups}}" wx:key="*this" class="med-foodgroup-card" style="border-left:4px solid {{item.color}};">
+          <view class="med-foodgroup-header"><text class="med-foodgroup-name" style="color:{{item.color}}">{{item.name}}</text></view>
+          <text class="med-foodgroup-items">{{item.items}}</text>
+        </view>
+      </view>
+
+      <!-- 🌟 食材搭配推荐 -->
+      <view class="med-block-title">🌟 经典食材搭配推荐</view>
+      <view class="med-pairings">
+        <view wx:for="{{mediterranean.pairings}}" wx:key="*this" class="med-pairing-card">
+          <view class="med-pairing-visual" style="background:linear-gradient(135deg, {{pairingColor(item.visual)}});">
+            <text class="med-pairing-visual-text">{{pairingMainIcon(item.visual)}}</text>
+          </view>
+          <view class="med-pairing-info">
+            <text class="med-pairing-combo">{{item.combo}}</text>
+            <view class="med-pairing-tags">
+              <text wx:for="{{pairingTagIcons(item.visual)}}" wx:for-item="ico" wx:key="*this" class="med-pairing-tag">{{ico}}</text>
+            </view>
+            <text class="med-pairing-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 食谱范例 -->
+      <view class="med-block-title">🍽️ 推荐食谱范例</view>
+      <view wx:for="{{mediterranean.mealPlans}}" wx:key="*this" class="med-mealplan-card">
+        <view class="med-mealplan-day">
+          <text class="med-mealplan-day-text">{{item.day}}</text>
+          <text class="med-mealplan-plate">{{item.plate}}</text>
+        </view>
+        <view wx:for="{{item.meals}}" wx:for-item="meal" wx:key="*this" class="med-meal-item">
+          <view class="med-meal-time">
+            <text class="med-meal-time-text">{{meal.time}}</text>
+          </view>
+          <view class="med-meal-content">
+            <text class="med-meal-content-text">{{meal.content}}</text>
+            <view class="med-meal-anti">
+              <text class="med-meal-anti-label">✨ 抗炎亮点：</text>
+              <text class="med-meal-anti-text">{{meal.antiInflammatory}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 六大益处 -->
+      <view class="med-block-title">💪 对银屑病的六大益处</view>
+      <view class="med-benefits">
+        <view wx:for="{{mediterranean.benefits}}" wx:key="*this" class="med-benefit-card">
+          <view class="med-benefit-header">
+            <text class="med-benefit-icon">{{item.icon}}</text>
+            <text class="med-benefit-title">{{item.title}}</text>
+          </view>
+          <text class="med-benefit-desc">{{item.desc}}</text>
+        </view>
+      </view>
+
+      <!-- 小贴士 -->
+      <view class="med-tips-card">
+        <text class="med-tips-title">💡 开始地中海饮食的小贴士</text>
+        <text class="med-tips-item">① 不必一步到位，每周替换1-2餐即可</text>
+        <text class="med-tips-item">② 先从早餐开始：燕麦粥取代白粥或面包</text>
+        <text class="med-tips-item">③ 常备橄榄油、坚果、冷冻鱼柳，方便烹饪</text>
+        <text class="med-tips-item">④ 周末批量准备藜麦、烤蔬菜、鹰嘴豆泥</text>
+        <text class="med-tips-item">⑤ 记录饮食日记，追踪皮肤反应</text>
+        <text class="med-tips-item">⑥ 给自己3个月适应期，不急于一朝一夕</text>
+      </view>
+
+    </view>
+  </block>
+
+  <!-- ==== 底部声明 ==== -->
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

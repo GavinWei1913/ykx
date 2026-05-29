@@ -1,0 +1,331 @@
+/* 服务器设置页面 — 天蓝色主题 */
+page { background-color: #f0f8ff; }
+
+.page-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 导航 */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  background: linear-gradient(135deg, #C0E4FA 0%, #A8D8F0 100%);
+  flex-shrink: 0;
+}
+.nav-back {
+  font-size: 28px;
+  color: #2C6F9A;
+  padding: 4px 8px 4px 0;
+  font-weight: 300;
+}
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  color: #1A5A7A;
+  font-weight: 600;
+}
+.nav-right { width: 36px; }
+
+.safe-top-spacer { height: 0; }
+
+/* 主卡片 */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  margin: 12px 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(44,111,154,0.08);
+}
+
+/* 说明卡 */
+.desc-card {
+  margin-bottom: 0;
+}
+.desc-title {
+  font-size: 15px;
+  color: #2C6F9A;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.desc-text {
+  font-size: 13px;
+  color: #5A8AA0;
+  line-height: 1.8;
+}
+.desc-highlight {
+  background: #FFF3E0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #E65100;
+}
+
+/* IP输入卡片 */
+.ip-card {
+  margin-top: 0;
+}
+.ip-label {
+  font-size: 13px;
+  color: #5A8AA0;
+  margin-bottom: 6px;
+}
+.ip-input-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ip-input {
+  flex: 1;
+  height: 44px;
+  border: 1.5px solid #d0e4f0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  color: #2A4A5A;
+  background: #f8fcff;
+}
+.ip-input:focus {
+  border-color: #4A9ACA;
+}
+.ip-input::placeholder {
+  color: #a0c4d8;
+  font-size: 13px;
+}
+.btn-save {
+  height: 44px;
+  line-height: 44px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #2C6F9A, #4A9ACA);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  flex-shrink: 0;
+}
+.btn-save:active { opacity: 0.8; }
+.btn-save-disabled {
+  opacity: 0.4;
+}
+
+/* 检测状态 */
+.status-card {
+  padding: 14px 16px;
+}
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot-unknown { background: #ccc; }
+.status-dot-online { background: #4CAF50; }
+.status-dot-offline { background: #f44336; }
+.status-dot-checking { background: #FF9800; animation: pulse 0.8s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.status-text {
+  font-size: 13px;
+  color: #2A4A5A;
+}
+.status-ip {
+  margin-left: auto;
+  font-size: 12px;
+  color: #5A8AA0;
+  font-family: monospace;
+}
+.btn-test {
+  margin-top: 10px;
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  background: rgba(44,111,154,0.1);
+  color: #2C6F9A;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+.btn-test:active { background: rgba(44,111,154,0.2); }
+
+/* ====== 自动检测卡片（新增） ====== */
+.scan-card {
+  padding: 14px 16px;
+  border: 1.5px dashed #4A9ACA;
+}
+.scan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.scan-title {
+  font-size: 14px;
+  color: #2C6F9A;
+  font-weight: 600;
+}
+.btn-scan {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #4A9ACA, #2C6F9A);
+  color: #fff;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.btn-scan:active { opacity: 0.8; }
+.btn-scan-disabled {
+  opacity: 0.5;
+}
+.scan-desc {
+  font-size: 12px;
+  color: #8AAFC0;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+/* 扫描结果 */
+.scan-result-title {
+  font-size: 13px;
+  color: #2A4A5A;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.scan-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scan-result-item {
+  display: flex;
+  align-items: center;
+  background: #f0f8ff;
+  border: 1px solid #d0e4f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.scan-result-item:active {
+  background: #dcecf8;
+}
+.scan-result-ip {
+  font-size: 14px;
+  color: #1A5A7A;
+  font-weight: 600;
+  font-family: monospace;
+  flex: 1;
+}
+.scan-result-info {
+  font-size: 11px;
+  color: #8AAFC0;
+  margin: 0 8px;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-result-tap {
+  font-size: 11px;
+  color: #4A9ACA;
+  background: rgba(74,154,202,0.1);
+  padding: 3px 10px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+/* 扫描中动画 */
+.scan-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.scan-loading-icon {
+  font-size: 20px;
+  animation: spin 1.2s linear infinite;
+  color: #4A9ACA;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.scan-loading-text {
+  font-size: 12px;
+  color: #8AAFC0;
+}
+
+/* 快速IP（自动检测） */
+.quick-card {
+  padding: 14px 16px;
+}
+.quick-title {
+  font-size: 13px;
+  color: #5A8AA0;
+  margin-bottom: 10px;
+}
+.quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-chip {
+  padding: 6px 14px;
+  background: #e8f4fc;
+  border: 1px solid #c8dce8;
+  border-radius: 16px;
+  font-size: 12px;
+  color: #2C6F9A;
+  font-family: monospace;
+}
+.quick-chip:active { background: #d0e8f4; }
+
+/* 提示 */
+.tip-card {
+  padding: 12px 16px;
+  margin-top: 0;
+  background: #FFF8E1;
+}
+.tip-text {
+  font-size: 11px;
+  color: #B8860B;
+  line-height: 1.7;
+}
+
+/* 步骤说明 */
+.step-card {
+  margin-top: 0;
+}
+.step-title {
+  font-size: 14px;
+  color: #2C6F9A;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.step-item {
+  font-size: 13px;
+  color: #2A4A5A;
+  line-height: 1.8;
+  padding-left: 6px;
+  margin-bottom: 4px;
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 10px;
+  color: #a0c4d8;
+  padding: 20px 16px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  line-height: 1.6;
+}

@@ -1,0 +1,6 @@
+/* 文章列表 v4 — 天蓝色 */
+.tag-scroll{padding:0 16px;margin-bottom:10px;white-space:nowrap}.tag-scroll-inner{display:inline-flex;gap:8px}
+.article-list{padding:0 16px}.article-card{position:relative;margin-bottom:8px}
+.article-card-title{font-size:15px;color:#2C6F9A;font-weight:500;margin-bottom:4px;padding-right:30px}
+.article-card-summary{font-size:12px;color:#5A8AA0;line-height:1.5;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.article-card-meta{display:flex;gap:10px;font-size:10px;color:#5A8AA0;align-items:center}.fav-btn{margin-left:auto;padding:2px 6px}.fav-active{color:#D99678}

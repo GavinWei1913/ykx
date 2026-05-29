@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- 第一个聊天气泡 -->
+  <path d="M8 6H32C34.2 6 36 7.8 36 10V22C36 24.2 34.2 26 32 26H20L12 34V28H8C5.8 28 4 26.2 4 24V10C4 7.8 5.8 6 8 6Z" stroke="#C06A7A" stroke-width="2" stroke-linejoin="round" fill="#FDE8F0"/>
+  <!-- 第二个聊天气泡（小半重叠） -->
+  <path d="M16 14H38C40.2 14 42 15.8 42 18V28C42 30.2 40.2 32 38 32H34V38L28 32H16C13.8 32 12 30.2 12 28V18C12 15.8 13.8 14 16 14Z" stroke="#C06A7A" stroke-width="2" stroke-linejoin="round" fill="#FCD0E0"/>
+  <!-- 省略号 -->
+  <circle cx="14" cy="19" r="1.5" fill="#C06A7A"/>
+  <circle cx="18" cy="19" r="1.5" fill="#C06A7A"/>
+  <circle cx="22" cy="19" r="1.5" fill="#C06A7A"/>
+  <circle cx="28" cy="23" r="1.5" fill="#C06A7A"/>
+  <circle cx="32" cy="23" r="1.5" fill="#C06A7A"/>
+  <circle cx="36" cy="23" r="1.5" fill="#C06A7A"/>
+</svg>

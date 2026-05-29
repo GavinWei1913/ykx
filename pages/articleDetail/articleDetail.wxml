@@ -1,0 +1,21 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">文章详情</view>
+    <view class="nav-right" bindtap="toggleFav">{{faved ? '❤️' : '🤍'}}</view>
+  </view>
+  <view class="article-content card">
+    <view class="detail-title">{{article.title}}</view>
+    <view class="detail-meta">
+      <text>{{article.date}}</text>
+      <text>{{article.readCount || 0}}阅读</text>
+    </view>
+    <view class="detail-body">{{article.body}}</view>
+  </view>
+  <view class="fav-bar">
+    <button class="btn-primary" bindtap="toggleFav">{{faved ? '❤️ 取消收藏' : '🤍 收藏本文'}}</button>
+  </view>
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

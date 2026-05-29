@@ -1,0 +1,54 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">情绪舒缓</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="card sooth-guide">
+    <text class="guide-text">「银屑病不会定义你是谁。每一次呼吸，每一次放松，都是你与自己和解的开始。慢慢来，你并不孤单。」</text>
+  </view>
+
+  <view class="sooth-grid">
+    <view class="sooth-card" bindtap="playMusic">
+      <text class="sooth-emoji">🎵</text>
+      <text class="sooth-label">聆听舒缓音乐</text>
+      <text class="sooth-desc">平静心灵的音乐列表</text>
+    </view>
+    <view class="sooth-card" bindtap="goOutdoor">
+      <text class="sooth-emoji">🌿</text>
+      <text class="sooth-label">户外活动</text>
+      <text class="sooth-desc">亲近自然，放松身心</text>
+    </view>
+    <view class="sooth-card" bindtap="doExercise">
+      <text class="sooth-emoji">🧘</text>
+      <text class="sooth-label">运动健身</text>
+      <text class="sooth-desc">适度运动，释放压力</text>
+    </view>
+    <view class="sooth-card" bindtap="doMeditation">
+      <text class="sooth-emoji">🌸</text>
+      <text class="sooth-label">正念冥想</text>
+      <text class="sooth-desc">专注当下，平静内心</text>
+    </view>
+    <view class="sooth-card" bindtap="goRoutine">
+      <text class="sooth-emoji">⏰</text>
+      <text class="sooth-label">规律作息</text>
+      <text class="sooth-desc">建立健康生物钟</text>
+    </view>
+  </view>
+
+  <view class="section-header" style="padding:16px 16px 8px;">
+    <text class="section-title">📖 情绪疏导文章</text>
+  </view>
+
+  <view class="emotion-articles">
+    <view class="card article-item" wx:for="{{articles}}" wx:key="id" bindtap="goDetail" data-id="{{id}}">
+      <view class="article-em-title">{{item.title}}</view>
+      <view class="article-em-desc">{{item.summary}}</view>
+    </view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

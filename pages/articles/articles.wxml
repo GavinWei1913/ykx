@@ -1,0 +1,36 @@
+<view class="page-wrap">
+  <!-- 安全间隔条（解决状态栏/刘海屏遮挡） -->
+  <view class="safe-top-spacer"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">科普文章</view>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="search-box">
+    <text class="search-icon">🔍</text>
+    <input class="search-input" placeholder="搜索文章..." value="{{searchKey}}" bindinput="onSearch" />
+  </view>
+
+  <scroll-view class="tag-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="tag-scroll-inner">
+      <view class="tag {{currentTag === item ? 'tag-active' : 'tag-default'}}" wx:for="{{tags}}" wx:key="*this" bindtap="switchTag" data-tag="{{item}}">{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="article-list">
+    <view class="card article-card" wx:for="{{filteredArticles}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view wx:if="{{item.isNew}}" class="tag-new">新</view>
+      <view class="article-card-title">{{item.title}}</view>
+      <view class="article-card-summary">{{item.summary}}</view>
+      <view class="article-card-meta">
+        <text>{{item.date}}</text>
+        <text>{{item.readCount}}阅读</text>
+        <text class="fav-btn {{item.faved ? 'fav-active' : ''}}" bindtap="toggleFav" data-id="{{item.id}}">⭐ {{item.faved ? '已收藏' : '收藏'}}</text>
+      </view>
+    </view>
+    <view wx:if="{{filteredArticles.length === 0}}" class="empty-state">暂无文章</view>
+  </view>
+
+  <view class="disclaimer">本工具仅为健康信息整理与生活管理辅助工具，不提供任何疾病诊断、治疗、处方建议，如有不适请及时前往正规医疗机构就医。</view>
+</view>

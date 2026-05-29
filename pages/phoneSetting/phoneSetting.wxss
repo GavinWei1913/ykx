@@ -1,0 +1,156 @@
+/* 账号设置 v5 — 天蓝色主题 + 修复昵称输入框高度 */
+.profile-card {
+  margin: 12px 16px 14px;
+  padding: 0;
+  overflow: hidden;
+}
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(90, 138, 160, 0.1);
+}
+.profile-row:last-child { border-bottom: none; }
+.profile-label { font-size: 14px; color: #2A4A5A; }
+.profile-right { display: flex; align-items: center; gap: 8px; }
+.profile-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: #6BB5E0;
+}
+.profile-value { font-size: 14px; color: #5A8AA0; }
+.profile-arrow { font-size: 16px; color: #8BC4E0; }
+
+/* 昵称编辑行 — ★ 修复高度问题 */
+.nickname-edit-row {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(90, 138, 160, 0.08);
+}
+.nickname-input {
+  width: 100%;
+  height: 44px;            /* ★ 固定高度保证正常显示 */
+  min-height: 44px;
+  line-height: 44px;       /* ★ 文字垂直居中 */
+  background: #D0ECFA;
+  border: 1px solid #6BB5E0;
+  border-radius: 8px;
+  padding: 0 12px;         /* ★ 顶部/底部无内边距，由 line-height 控制 */
+  font-size: 15px;
+  color: #2A4A5A;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.nickname-actions {
+  display: flex;
+  gap: 10px;
+}
+.btn-nick-cancel {
+  flex: 1;
+  background: rgba(90, 138, 160, 0.12);
+  color: #5A8AA0;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.6;
+}
+.btn-nick-save {
+  flex: 1;
+  background: #6BB5E0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.btn-nick-save:active { opacity: 0.7; }
+
+/* 信息卡片 */
+.info-card{margin:0 16px 14px;padding:16px}
+.info-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(90,138,160,0.1)}
+.info-row:last-child{border-bottom:none}
+.info-label{font-size:13px;color:#5A8AA0}
+.info-value{font-size:14px;color:#2A4A5A;font-weight:500}
+.info-tag{color:#2C6F9A;font-size:11px;background:rgba(44,111,154,0.1);padding:2px 12px;border-radius:10px}
+.info-tag-guest{color:#D99678;font-size:11px;background:rgba(217,150,120,0.1);padding:2px 12px;border-radius:10px}
+
+/* 密码卡片 */
+.pwd-card{margin:0 16px 14px;padding:0;overflow:hidden}
+.pwd-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.pwd-label{font-size:14px;color:#2A4A5A}
+.pwd-form-card{margin:0 16px 14px;padding:16px}
+.form-title{font-size:15px;color:#2C6F9A;font-weight:600;margin-bottom:4px}
+.form-tip{font-size:11px;color:#5A8AA0;margin-bottom:14px}
+
+/* 固定 form-group 输入框高度 */
+.form-group {
+  background-color: var(--bg-card, #B8DEF5);
+  border-radius: var(--radius, 8px);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.form-group-code {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.code-input-wrap { flex: 1; }
+.form-label {
+  font-size: 11px;
+  color: var(--text-muted, #5A8AA0);
+  display: block;
+  margin-bottom: 2px;
+}
+.form-input {
+  width: 100%;
+  height: 40px;            /* ★ 固定输入框高度 */
+  min-height: 40px;
+  line-height: 40px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: var(--text-body, #2A4A5A);
+  padding: 0;
+  box-sizing: border-box;
+}
+.ph-color { color: var(--text-muted, #5A8AA0); font-size: 13px; }
+
+.btn-code {
+  background-color: var(--bg-btn, #6BB5E0);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  min-width: 90px;
+  text-align: center;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.btn-code-disabled { background-color: rgba(107, 181, 224, 0.4); color: #5A8AA0; }
+
+.dev-hint{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border:1px solid #FFCC80;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:4px}
+.dev-hint-icon{font-size:12px}
+.dev-hint-text{font-size:11px;color:#E65100;font-weight:500}
+.dev-hint-code{font-size:16px;color:#BF360C;font-weight:700;letter-spacing:4px;font-family:'Courier New',monospace;margin-left:4px}
+
+.form-actions{display:flex;gap:10px;margin-top:6px}
+.btn-cancel{flex:1;background-color:rgba(90,138,160,0.12);color:#5A8AA0;border:none;border-radius:8px;padding:10px;font-size:13px;text-align:center}
+.btn-confirm{flex:1;background-color:#2C6F9A;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;text-align:center}
+.btn-confirm:active{opacity:0.8}
+
+.tips-card{margin:0 16px 14px;padding:14px}
+.tips-title{font-size:13px;color:#2C6F9A;font-weight:600;margin-bottom:8px}
+.tips-text{font-size:11px;color:#5A8AA0;line-height:1.7;margin-bottom:4px}
+
+.action-area{padding:0 16px;margin-bottom:14px}
+.btn-change{background-color:#2C6F9A;color:#fff;border:none;border-radius:8px;padding:12px;font-size:14px;width:100%;text-align:center}
+.btn-change:active{opacity:0.8}
+
+.change-form{margin:0 16px 14px;padding:16px}
